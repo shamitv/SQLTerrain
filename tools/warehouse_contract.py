@@ -319,7 +319,7 @@ def _validate_in_memory(root, entries, tables):
 def scratch_database(path):
     """Open a private, disposable sort or validation database."""
     database = sqlite3.connect(path)
-    for pragma in ("journal_mode=OFF", "synchronous=OFF", "cache_size=-65536"):
+    for pragma in ("journal_mode=OFF", "synchronous=OFF", "cache_size=-65536", "foreign_keys=OFF"):
         database.execute(f"PRAGMA {pragma}")
     return database
 

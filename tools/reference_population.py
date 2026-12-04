@@ -191,6 +191,7 @@ class RetailHistory:
                 ranked = sorted(self.skus, key=lambda sku: (self.draws.value("assortment", (number, sku), "rank"), sku))
                 assortment = tuple(ranked[:size])
                 self.stores.append(Store(number, source, opened, feed, assortment, assortment[:self.panel_size]))
+        self.stores.sort(key=lambda store: (store.opened, store.number))
 
         for number in range(self.profile["customer_count"] - len(self.reserved["customer"])):
             customer = number + 100000
@@ -267,16 +268,19 @@ class RetailHistory:
                 self._restock(day, location, supplier, sorted(items))
             for sale, sku, lot, net in self.returns.pop(day, []):
                 self._write_return(day, sale, sku, lot, net)
-            store_totals = defaultdict(int)
+            store_totals = defaultdict(lambda: [0, 0])
             for sale in sorted(sales[day], key=lambda item: (item.sold_at, item.key)):
-                store_totals[sale.store.source] += self._write_sale(sale)
+                net, tax = self._write_sale(sale)
+                totals = store_totals[sale.store.source]
+                totals[0] += net
+                totals[1] += tax
             web_total = sum(self._write_web(order) for order in web[day])
             for index in range(2):
                 for order in web[day]:
                     if index < len(order.allocations):
                         self._ship_web(order, index)
-            for source, net in store_totals.items():
-                self._sales_posting(day, source, net, sales_tax(net))
+            for source, (net, tax) in store_totals.items():
+                self._sales_posting(day, source, net, tax)
             if web_total:
                 self._sales_posting(day, "web_shop", web_total, 0)
             self._observations(day)
@@ -365,7 +369,7 @@ class RetailHistory:
             self.add("store_receipt_tender", *scope, 1, "cash", sale.sold_at, money(cash), money(cash - total))
         else:
             self.add("store_receipt_tender", *scope, 1, "card", sale.sold_at, money(total), "0.00")
-        return net_total
+        return net_total, tax
 
     def _write_web(self, order):
         self.add("web_order", order.number, "web_shop", local_instant(order.day, 9), *order.account, "USD")
