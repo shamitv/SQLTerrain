@@ -6,7 +6,7 @@ import unittest
 from tools.generate_warehouse import V1, generate, read_json
 from tools.reference_bundle import publish
 from tools.reference_examples import emit_reports, ordinary_partner_dispatches, reserved_dispatches
-from tools.reference_population import Draws, Inventory
+from tools.reference_population import Draws, Inventory, received_nightly_feed
 from tools.verify_reference import Bundle, _shipment_evidence, check_repeat
 
 
@@ -14,6 +14,12 @@ FIXTURES = V1 / "maintainer/fixtures/discovery"
 
 
 class ReferenceGenerationTest(unittest.TestCase):
+    def test_store_wide_nightly_feed_gap(self):
+        self.assertFalse(received_nightly_feed(17, date(2016, 6, 2)))
+        self.assertTrue(received_nightly_feed(17, date(2016, 6, 1)))
+        self.assertTrue(received_nightly_feed(17, date(2016, 6, 3)))
+        self.assertTrue(received_nightly_feed(24, date(2016, 6, 2)))
+
     def test_reject_inputs_before_creating_output(self):
         with TemporaryDirectory() as directory:
             parent = Path(directory) / "absent"
@@ -108,3 +114,4 @@ class ReferenceGenerationTest(unittest.TestCase):
                     self.assertEqual(evidence["supported_reading"], reading)
                     self.assertEqual(evidence["open_line"]["shipped"], expected)
                     self.assertEqual(len(evidence["outside_scope_controls"]), 3)
+from datetime import date

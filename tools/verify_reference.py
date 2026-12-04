@@ -268,6 +268,7 @@ def _ordinary_stock_panel(bundle):
     first_feed = date.fromisoformat(store["stock_feed_from"])
     last = date.fromisoformat(bundle.manifest["coverage"]["through"])
     expected_dates = {str(first_feed + timedelta(days=offset)) for offset in range((last - first_feed).days + 1)}
+    expected_dates.remove("2016-06-02")
     require(all({row["trading_date"] for row in rows} == expected_dates for rows in balances.values()),
             "ordinary daily stock panel misses observations or precedes the feed")
 
@@ -291,7 +292,7 @@ def _ordinary_stock_panel(bundle):
             stamp = str(day)
             on_hand += changes[sku, stamp]
             require(on_hand >= 0, f"negative daily lot balance for {sku} on {day}")
-            if day >= first_feed:
+            if stamp in expected_dates:
                 require(observed[stamp] == on_hand, f"daily movement and close differ for {sku} on {day}")
             if day.month != (day + timedelta(days=1)).month:
                 require(monthly.get((sku, stamp)) == on_hand, f"monthly movement and count differ for {sku} on {day}")

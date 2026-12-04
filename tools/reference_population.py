@@ -18,6 +18,7 @@ CUTOVER = date(2016, 6, 1)
 WEB_LAUNCH = date(2011, 1, 1)
 MULTI_SITE = date(2020, 1, 1)
 CENTRE = 101
+MISSED_NIGHTLY_FEEDS = {(17, date(2016, 6, 2))}
 
 
 @lru_cache(maxsize=16384)
@@ -36,6 +37,10 @@ def sales_tax(cents):
 
 def dates(start, end):
     return (start + timedelta(days=offset) for offset in range((end - start).days + 1))
+
+
+def received_nightly_feed(store_id, trading_day):
+    return (store_id, trading_day) not in MISSED_NIGHTLY_FEEDS
 
 
 class Draws:
@@ -418,11 +423,12 @@ class RetailHistory:
         month_end = (day + DAY).month != day.month
         day_text = str(day)
         for store in self.stores:
-            if store.opened > day or (store.feed > day and not month_end):
+            daily_report = day >= store.feed and received_nightly_feed(store.number, day)
+            if store.opened > day or not (daily_report or month_end):
                 continue
             for sku in store.panel:
                 quantity = self.stock.quantities[store.number, sku]
-                if day >= store.feed:
+                if daily_report:
                     self.add("store_inventory_daily", store.number, sku, day_text, quantity)
                 if month_end:
                     self.add("store_inventory_monthly", store.number, sku, day_text, quantity)
