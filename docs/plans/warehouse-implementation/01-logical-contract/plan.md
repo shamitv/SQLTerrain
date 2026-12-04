@@ -36,3 +36,5 @@ Check the pair’s proposed analyst catalog and ordinary docs for equality and i
 **2026-12-04 · 01.1.** The [business history](../../../../contract/v1/business-history.md) maps all four eras and seven domains to the first catalog slice. Lot-linked stock movements connect the tutorial receipt, sale, and return. Independent destination receipts and basket settlements reconcile at order-line and receipt grains, respectively.
 
 **2026-12-04 · 01.2.** Publish the shared [analyst catalog and guide](../../../../contract/v1/analyst/README.md) and the separate [maintainer rules](../../../../contract/v1/maintainer/rules.md). The 33-table slice includes source-qualified receipt, item and account keys, linked inventory and accounting evidence, and independently keyed partner messages and destination receipts.
+
+**2026-12-04 · 01.3.** The [portable record contract](../../../../contract/v1/portable-records.md) defines exact bytes, typed key comparison, the manifest, and the fixed-digest fixture. The Python validator checks types, key order and uniqueness, declared references, counts, and checksums.

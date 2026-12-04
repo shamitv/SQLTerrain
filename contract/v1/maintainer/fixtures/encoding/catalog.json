@@ -1,0 +1,49 @@
+{
+  "catalog_version": "1.0.0",
+  "tables": [
+    {
+      "name": "source_system",
+      "domain": "reference",
+      "description": "Issuing system.",
+      "grain": "One row per source.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [{"name": "source_id", "type": "text", "nullable": false}],
+      "primary_key": ["source_id"],
+      "unique_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "customer_account",
+      "domain": "customers",
+      "description": "Source-issued customer number.",
+      "grain": "One row per source and local customer number.",
+      "coverage": {"from": "2009-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "customer_no", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["source_id", "customer_no"],
+      "unique_keys": [],
+      "foreign_keys": [{"columns": ["source_id"], "table": "source_system", "references": ["source_id"]}]
+    },
+    {
+      "name": "receipt_line",
+      "domain": "sales",
+      "description": "A line with locally dated merchandise amounts.",
+      "grain": "One row per sale ID and line number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "sale_id", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "trading_date", "type": "date", "nullable": false},
+        {"name": "sold_at", "type": "timestamp", "nullable": false},
+        {"name": "line_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2},
+        {"name": "discount_amount", "type": "decimal", "nullable": true, "precision": 14, "scale": 2},
+        {"name": "item_text", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["sale_id", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": []
+    }
+  ]
+}

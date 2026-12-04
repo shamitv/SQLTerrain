@@ -1,0 +1,14 @@
+{
+  "catalog_version": "1.0.0",
+  "tables": [{
+    "name": "customer_account",
+    "domain": "customers",
+    "description": "Source-issued customer number.",
+    "grain": "One row per account.",
+    "coverage": {"from": "2009-01-01", "through": "2025-12-31"},
+    "columns": [{"name": "customer_no", "type": "float", "nullable": false}],
+    "primary_key": ["customer_no"],
+    "unique_keys": [],
+    "foreign_keys": []
+  }]
+}

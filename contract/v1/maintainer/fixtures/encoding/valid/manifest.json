@@ -1,0 +1,31 @@
+{
+  "catalog_version": "1.0.0",
+  "generator_version": "phase01-fixture-1",
+  "profile": "small",
+  "seed": 2002,
+  "variant": "v01",
+  "coverage": {
+    "from": "2002-01-01",
+    "through": "2025-12-31"
+  },
+  "tables": [
+    {
+      "table": "customer_account",
+      "path": "tables/customer_account.jsonl",
+      "row_count": 2,
+      "sha256": "d2a57670c9d81da058ae7413d747e785322cc61f2c0dc9951a4da1d96e2bf531"
+    },
+    {
+      "table": "receipt_line",
+      "path": "tables/receipt_line.jsonl",
+      "row_count": 2,
+      "sha256": "97623ada5dde84c2a8459c4a08c51d34f3f1a5c1b7cd9113c0698caeb4ba6d82"
+    },
+    {
+      "table": "source_system",
+      "path": "tables/source_system.jsonl",
+      "row_count": 2,
+      "sha256": "79700168234909e9c820a6625c5b0c8851b6886b65e11b255a12b610c82f1db5"
+    }
+  ]
+}

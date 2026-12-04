@@ -4,7 +4,7 @@ Implementation state: In progress
 
 Prerequisite: The [warehouse design brief](../../../warehouse-design.md) is available.
 
-Next action: Define and validate portable row files and the manifest in **01.3**.
+Next action: Define reusable generation inputs and profile settings in **01.4**.
 
 Blockers: None known.
 
@@ -18,3 +18,4 @@ Blockers: None known.
 | 2026-12-04 | Reviewed 01.1–01.5 against the [design brief](../../../warehouse-design.md), [Phase 02 generator plan](../02-reference-dataset/plan.md), and [Phase 05 readback checks](../05-database-loading/plan.md). Confirmed that 01.1 can start without a blocker. The repository contains planning documents and all five acceptance items remain open. | Start 01.1 with the four-era, seven-domain map and the kettle’s purchase-to-posting trace. |
 | 2026-12-04 | 01.1 mapped four eras and seven domains and reviewed each join in the first slice against the design brief and Phase 02 plan. See the [business history](../../../../contract/v1/business-history.md). | Define the catalog and rules in 01.2. |
 | 2026-12-04 | 01.2 published the [33-table catalog](../../../../contract/v1/analyst/catalog.json), shared guide, and maintainer rules. Parsed the catalog and checked key targets, column types, and FK signatures. Portable record validation and disclosure checks remain in 01.3 and 01.5. | Define row files and the manifest in 01.3. |
+| 2026-12-04 | 01.3 published the [portable contract](../../../../contract/v1/portable-records.md). The validator accepted three tables and six rows. Unit tests reproduced the fixed receipt digest, accepted source-qualified accounts, and rejected the invalid files and unknown type. | Define profiles and variants in 01.4. |
