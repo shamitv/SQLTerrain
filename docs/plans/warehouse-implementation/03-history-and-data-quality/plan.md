@@ -35,3 +35,7 @@ Generate two reproducible realizations with identical analyst-visible schema and
 Repeat each small-profile realization with the same inputs. Retain the comparison groups, competing query results, and independent receipts or tenders that establish each conclusion. Keep the evidence and generator rules in the maintainer handoff to phase 04. Ordinary rows and source descriptions must suffice to reproduce the findings.
 
 Track the work in the [checklist](./to-do.md) and [status record](./status.md). Follow the [update procedure](../README.md) after each work session.
+
+## Phase 02 handoff
+
+**2026-12-04 · 03.1.** The [verified v1 reference pairs](../../../../contract/v1/maintainer/reference-handoff.md) supply build recipes, fixed witness identifiers, independent receipts and tenders, and results for both profile sizes. Begin the scenario register with the small pair, including the store-wide scope of store 17’s missed stock close.

@@ -1,10 +1,10 @@
 # Phase 02 status
 
-Implementation state: In progress
+Implementation state: Complete
 
 Prerequisite: Phase 01 delivered its [accepted v1 catalog, examples, and profile definitions](../../../../contract/v1/maintainer/handoff.md).
 
-Next action: Finish the reproducibility, interruption, and business checks for both profiles in **02.5** and **02.6**.
+Next action: Start **03.1** with the [reference dataset handoff](../../../../contract/v1/maintainer/reference-handoff.md).
 
 Blockers: None known.
 
@@ -20,3 +20,4 @@ Blockers: None known.
 | 2026-12-04 | 02.1–02.4 wired the CLI and independently encoded partner updates from physical dispatches. Both small commands published 1,205,712 rows across 33 tables. The table manifests differ only for supplier messages. Invalid inputs and existing targets are rejected before staging. [Build commands](../../../../contract/v1/maintainer/reference-build.md). | Complete repeat runs and reconcile both profiles. |
 | 2026-12-04 | 02.5 and 02.6 verified the small repeats and seed 2003, which changed ordinary rows and kept the reserved examples. Interrupting a separate small command after all 33 files were staged preserved the published bundle. Retrying matched it byte for byte. The [verifier](../../../../tools/verify_reference.py) confirmed 5 versus 3 units, the two valid lost-discount allocations, and 4,383 daily closes per monitored ordinary SKU at store 17. | Finish validating and comparing both full realizations and their repeats. |
 | 2026-12-04 | 02.3 and 02.6 found that the ordinary panel initially retained observations on the date of the missed store feed. Corrected the scope to the entire store. Fresh small outputs each contain 1,205,708 rows and verify the remaining 4,382 daily closes per ordinary panel item. | Verify the store-wide gap in the full pair and its repeats. |
+| 2026-12-04 | 02.2–02.6 passed both profile pairs and their repeats. The 33-table full bundles each contain 36,347,272 rows. Both profiles recover 5 versus 3 shipped units with byte-identical analyst files across variants. All 19 unit tests passed. The [handoff](../../../../contract/v1/maintainer/reference-handoff.md) documents the emitted evidence and the store-wide correction to full-volume stock files. | Start the dated scenario register in 03.1. |
