@@ -26,3 +26,11 @@ Use that partner convention to answer a question about a line still in transit. 
 Validate a hand-authored example catalog and records against the contract. Demonstrate that duplicate qualified keys and undeclared column types fail validation, and that the same local customer number from two different sources passes. Round-trip a decimal amount, a null discount, and a local trading date with their meaning intact. Review the source and date rules against the brief. Hand the accepted contract, examples, and profile definitions to [Phase 02](../02-reference-dataset/plan.md).
 
 Check the pair’s proposed analyst catalog and ordinary docs for equality and inspect them for scenario disclosures. Show with example shipment and receipt rows how one interpretation fits each realization. Pass Phase 02 the common analyst contract and the separate maintainer specifications for both realizations.
+
+## Readiness review
+
+**2026-12-04 · 01.1–01.5.** The [warehouse design brief](../../../warehouse-design.md) supplies the history and examples needed to start 01.1. Use the [Phase 02 plan](../02-reference-dataset/plan.md) to scope the first slice, including partner shipment updates, independent destination receipts, and the tender and tax records for sales reconciliation. Define key comparison and value encoding in 01.3 so the [Phase 05 loaders](../05-database-loading/plan.md) can reproduce the fixture’s digest from queried rows. Phase 02 starts after 01.5 verifies and hands over the contract.
+
+## Implementation records
+
+**2026-12-04 · 01.1.** The [business history](../../../../contract/v1/business-history.md) maps all four eras and seven domains to the first catalog slice. Lot-linked stock movements connect the tutorial receipt, sale, and return. Independent destination receipts and basket settlements reconcile at order-line and receipt grains, respectively.
