@@ -1,6 +1,6 @@
 # Phase 02 status
 
-Implementation state: Not started
+Implementation state: In progress
 
 Prerequisite: Phase 01 delivered its [accepted v1 catalog, examples, and profile definitions](../../../../contract/v1/maintainer/handoff.md).
 
@@ -15,3 +15,4 @@ Blockers: None known.
 | 2026-12-03 | Wrote the [phase plan](plan.md) and implementation checklist. Dataset generation and verification are future work. | Take up 02.1 after Phase 01. |
 | 2026-12-03 | Revised 02.1–02.3 and 02.5–02.6 in the [plan](plan.md) and [checklist](to-do.md). The reference dataset now calls for independent destination receipts, partial-delivery controls, and an indeterminate discount allocation. Both realization builds and the row-level checks remain open. | Take up 02.1 after Phase 01. |
 | 2026-12-04 | Received the [Phase 01 contract and evidence](../../../../contract/v1/maintainer/handoff.md) for 02.1. Two validated fixture realizations establish the contract and reserved sample cases. | Implement the generator entry point in 02.1. |
+| 2026-12-04 | 02.1 and 02.4 established the disk-backed [bundle writer](../../../../tools/reference_bundle.py) and tested both validator backends on the v1 acceptance files. Both population profiles are in scope on the current catalog. | Wire the entry point and event generation into staged publication. |

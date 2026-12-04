@@ -22,6 +22,7 @@ class WarehouseContractTest(unittest.TestCase):
         tables = contract.load_catalog(ROOT / "contract/v1/analyst/catalog.json")
         self.assertIn("supplier_shipment_update", tables)
         self.assertEqual(contract.validate_bundle(CATALOG, FIXTURE / "valid/manifest.json"), (3, 6))
+        self.assertEqual(contract.validate_bundle(CATALOG, FIXTURE / "valid/manifest.json", disk_backed=True), (3, 6))
 
     def test_canonical_round_trip(self):
         table = contract.load_catalog(CATALOG)["receipt_line"]
@@ -116,5 +117,6 @@ class WarehouseContractTest(unittest.TestCase):
             if update_digest:
                 entry["sha256"] = hashlib.sha256(raw).hexdigest()
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-            with self.assertRaisesRegex(contract.ContractError, expected):
-                contract.validate_bundle(CATALOG, manifest_path)
+            for disk_backed in (False, True):
+                with self.subTest(disk_backed=disk_backed), self.assertRaisesRegex(contract.ContractError, expected):
+                    contract.validate_bundle(CATALOG, manifest_path, disk_backed=disk_backed)

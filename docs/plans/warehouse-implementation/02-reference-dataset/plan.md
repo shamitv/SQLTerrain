@@ -30,3 +30,7 @@ Repeat each small-profile realization from the same inputs. Compare the analyst 
 ## Phase 01 handoff
 
 **2026-12-04 · 02.1.** The [accepted v1 contract](../../../../contract/v1/maintainer/handoff.md) provides the shared catalog and guide, profile and variant recipes, reserved examples, and validator invocation. Use catalog version `1.0.0`, start with `small` at seed `2002`, and feed both reproducible variant inputs through the same entry point.
+
+## Implementation records
+
+**2026-12-04 · 02.1 and 02.4.** Phase 02 generates both profiles under the current 33-table contract. The [bundle writer](../../../../tools/reference_bundle.py) uses disposable disk-backed indexes for typed row order and independent key validation. Publication uses a fresh sibling directory and a final rename.

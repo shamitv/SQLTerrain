@@ -1,12 +1,16 @@
 """Validate and encode Alder House v1 portable warehouse records."""
 
 import argparse
+from contextlib import closing
 from datetime import date, datetime
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
 import re
+import sqlite3
 import sys
+from tempfile import TemporaryDirectory
 
 
 VERSION = "1.0.0"
@@ -56,7 +60,12 @@ def _fields(obj, fields, label):
 
 
 def _valid_date(value):
-    if not isinstance(value, str) or not DATE.fullmatch(value):
+    return isinstance(value, str) and _calendar_date(value)
+
+
+@lru_cache(maxsize=4096)
+def _calendar_date(value):
+    if not DATE.fullmatch(value):
         return False
     try:
         date.fromisoformat(value)
@@ -66,7 +75,12 @@ def _valid_date(value):
 
 
 def _valid_timestamp(value):
-    if not isinstance(value, str) or not TIMESTAMP.fullmatch(value):
+    return isinstance(value, str) and _utc_instant(value)
+
+
+@lru_cache(maxsize=4096)
+def _utc_instant(value):
+    if not TIMESTAMP.fullmatch(value):
         return False
     try:
         datetime.fromisoformat(value)
@@ -89,8 +103,9 @@ def _valid_integer(value):
     return type(value) is int and -(2**63) <= value < 2**63
 
 
-def _valid_decimal(value, precision, scale):
-    match = DECIMAL.fullmatch(value) if isinstance(value, str) else None
+@lru_cache(maxsize=16384)
+def _decimal_fits(value, precision, scale):
+    match = DECIMAL.fullmatch(value)
     if match is None:
         return False
     sign, whole, fraction = match.groups()
@@ -194,7 +209,7 @@ def _valid_value(value, column):
         return column["nullable"]
     kind = column["type"]
     if kind == "decimal":
-        return _valid_decimal(value, column["precision"], column["scale"])
+        return isinstance(value, str) and _decimal_fits(value, column["precision"], column["scale"])
     if kind == "boolean":
         return type(value) is bool
     return VALUE_VALIDATORS[kind](value)
@@ -208,8 +223,14 @@ def encode_row(table, row):
     _require(isinstance(row, dict) and row.keys() == set(names), f"{name}: expected exactly the declared columns")
     for column in columns:
         field = column["name"]
-        _require(_valid_value(row[field], column), f"{name}.{field}: invalid {column['type']} value {row[field]!r}")
+        if not _valid_value(row[field], column):
+            raise ContractError(f"{name}.{field}: invalid {column['type']} value {row[field]!r}")
     ordered = {field: row[field] for field in names}
+    return render_row(ordered)
+
+
+def render_row(ordered):
+    """Serialize already ordered JSON fields. Use encode_row to validate input values."""
     return (json.dumps(ordered, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
 
 
@@ -247,9 +268,8 @@ def _validate_manifest(manifest, tables):
     _require([entry["table"] for entry in entries] == sorted(tables), "manifest must list every catalog table once in name order")
 
 
-def _validate_table_file(path, entry, table, indexes, foreign_values):
+def _checked_rows(path, entry, table):
     digest = hashlib.sha256()
-    key_indexes = [(key, indexes[(table["name"], tuple(key))]) for key in _key_lists(table)]
     previous = None
     count = 0
     with path.open("rb") as stream:
@@ -257,37 +277,108 @@ def _validate_table_file(path, entry, table, indexes, foreign_values):
             digest.update(raw)
             try:
                 row = decode_row(table, raw)
-                for fields, values in key_indexes:
-                    key = tuple(row[field] for field in fields)
-                    _require(key not in values, f"duplicate qualified key {key!r} for {fields}")
-                    values.add(key)
                 current = primary_key(table, row)
-                _require(previous is None or previous < current, f"primary key {current!r} is out of order")
+                if previous is not None and current <= previous:
+                    problem = "duplicate qualified key" if current == previous else "out of order primary key"
+                    raise ContractError(f"{problem} {current!r}")
             except ContractError as error:
                 raise ContractError(f"{path}:{count}: {error}") from error
             previous = current
+            yield row
+    if count != entry["row_count"]:
+        raise ContractError(f"{path}: row count mismatch ({count} observed)")
+    if digest.hexdigest() != entry["sha256"]:
+        raise ContractError(f"{path}: SHA-256 mismatch")
+
+
+def _validate_in_memory(root, entries, tables):
+    indexes = {(name, tuple(fields)): set() for name, table in tables.items() for fields in _key_lists(table)}
+    foreign_values = {}
+    for entry in entries:
+        path = root / entry["path"]
+        table = tables[entry["table"]]
+        alternate_keys = [(fields, indexes[(table["name"], tuple(fields))]) for fields in table["unique_keys"]]
+        primary = indexes[(table["name"], tuple(table["primary_key"]))]
+        for count, row in enumerate(_checked_rows(path, entry, table), 1):
+            primary.add(primary_key(table, row))
+            for fields, values in alternate_keys:
+                key = tuple(row[field] for field in fields)
+                if key in values:
+                    raise ContractError(f"{path}:{count}: duplicate qualified key {key!r} for {fields}")
+                values.add(key)
             for relation in table["foreign_keys"]:
                 key = tuple(row[field] for field in relation["columns"])
                 if None not in key:
                     target = (relation["table"], tuple(relation["references"]), key)
                     foreign_values.setdefault(target, (path, count))
-    _require(count == entry["row_count"], f"{path}: row count mismatch ({count} observed)")
-    _require(digest.hexdigest() == entry["sha256"], f"{path}: SHA-256 mismatch")
+    for (table, fields, key), (path, line) in foreign_values.items():
+        if key not in indexes[(table, fields)]:
+            raise ContractError(f"{path}:{line}: missing reference to {table}{fields} {key!r}")
 
 
-def validate_bundle(catalog_path, manifest_path):
+def scratch_database(path):
+    """Open a private, disposable sort or validation database."""
+    database = sqlite3.connect(path)
+    for pragma in ("journal_mode=OFF", "synchronous=OFF", "cache_size=-65536"):
+        database.execute(f"PRAGMA {pragma}")
+    return database
+
+
+def sql_fields(fields):
+    return ", ".join(f'"{field}"' for field in fields)
+
+
+def sql_key_columns(table, fields):
+    columns = _table_columns(table)
+    return [f'"{name}" {"INTEGER" if columns[name]["type"] == "integer" else "TEXT COLLATE BINARY"}' for name in fields]
+
+
+def _audit_table(database, table):
+    fields = list(dict.fromkeys(field for key in _key_lists(table) for field in key))
+    for relation in table["foreign_keys"]:
+        fields.extend(field for field in relation["columns"] if field not in fields)
+    definitions = sql_key_columns(table, fields)
+    definitions.append(f'PRIMARY KEY ({sql_fields(table["primary_key"])})')
+    definitions.extend(f'UNIQUE ({sql_fields(key)})' for key in table["unique_keys"])
+    for relation in table["foreign_keys"]:
+        definitions.append(f'FOREIGN KEY ({sql_fields(relation["columns"])}) '
+                           f'REFERENCES "{relation["table"]}" ({sql_fields(relation["references"])})')
+    name = table["name"]
+    database.execute(f'CREATE TABLE "{name}" ({", ".join(definitions)}) WITHOUT ROWID')
+    return fields
+
+
+def _validate_on_disk(root, entries, tables, scratch_dir):
+    with TemporaryDirectory(prefix="warehouse-audit-", dir=scratch_dir) as directory:
+        with closing(scratch_database(Path(directory) / "keys.sqlite")) as database:
+            fields_by_table = {name: _audit_table(database, table) for name, table in tables.items()}
+            for entry in entries:
+                name = entry["table"]
+                path = root / entry["path"]
+                fields = fields_by_table[name]
+                bindings = ",".join("?" for _ in fields)
+                try:
+                    database.executemany(f'INSERT INTO "{name}" VALUES ({bindings})',
+                                         (tuple(row[field] for field in fields)
+                                          for row in _checked_rows(path, entry, tables[name])))
+                except sqlite3.IntegrityError as error:
+                    raise ContractError(f"{path}: duplicate qualified key: {error}") from error
+            failure = database.execute("PRAGMA foreign_key_check").fetchone()
+            if failure:
+                child, _, parent, _ = failure
+                raise ContractError(f"{root}/tables/{child}.jsonl: missing reference to {parent}")
+
+
+def validate_bundle(catalog_path, manifest_path, *, disk_backed=False, scratch_dir=None):
     """Validate the catalog, files, qualified keys, and declared references."""
     tables = load_catalog(catalog_path)
     manifest_path = Path(manifest_path)
     manifest = _read_json(manifest_path)
     _validate_manifest(manifest, tables)
-    indexes = {(name, tuple(fields)): set() for name, table in tables.items() for fields in _key_lists(table)}
-    foreign_values = {}
-    for entry in manifest["tables"]:
-        path = manifest_path.parent / entry["path"]
-        _validate_table_file(path, entry, tables[entry["table"]], indexes, foreign_values)
-    for (table, fields, key), (path, line) in foreign_values.items():
-        _require(key in indexes[(table, fields)], f"{path}:{line}: missing reference to {table}{fields} {key!r}")
+    if disk_backed:
+        _validate_on_disk(manifest_path.parent, manifest["tables"], tables, scratch_dir)
+    else:
+        _validate_in_memory(manifest_path.parent, manifest["tables"], tables)
     return len(tables), sum(entry["row_count"] for entry in manifest["tables"])
 
 
@@ -297,10 +388,11 @@ def main(argv=None):
     validate = subcommands.add_parser("validate", help="validate one portable bundle")
     validate.add_argument("--catalog", required=True, type=Path)
     validate.add_argument("--manifest", required=True, type=Path)
+    validate.add_argument("--disk-backed", action="store_true", help="use disk-backed key indexes for large bundles")
     args = parser.parse_args(argv)
     try:
-        tables, rows = validate_bundle(args.catalog, args.manifest)
-    except (ContractError, OSError) as error:
+        tables, rows = validate_bundle(args.catalog, args.manifest, disk_backed=args.disk_backed)
+    except (ContractError, OSError, sqlite3.Error) as error:
         print(f"Invalid warehouse bundle: {error}", file=sys.stderr)
         return 1
     print(f"Validated {tables} tables and {rows} rows.")
