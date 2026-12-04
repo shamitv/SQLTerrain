@@ -1,0 +1,62 @@
+{
+  "catalog_version": "1.0.0",
+  "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+  "reference_seed": 2002,
+  "default_variant": "v01",
+  "variants": {
+    "v01": {"rule": "event_quantity", "open_dispatches": [2, 3]},
+    "v02": {"rule": "running_quantity", "open_dispatches": [2, 1]}
+  },
+  "shipment_scope": {
+    "source_id": "north_freight",
+    "from": "2021-07-01",
+    "through": "2021-07-31",
+    "default_other_rule": "event_quantity"
+  },
+  "store_cohorts": [
+    {"opens_on": "2002-01-01", "source_id": "alder_pos"},
+    {"opens_on": "2009-01-01", "source_id": "alder_pos"},
+    {"opens_on": "2018-01-01", "source_id": "regional_pos"},
+    {"opens_on": "2020-01-01", "source_id": "alder_pos"}
+  ],
+  "profiles": {
+    "small": {
+      "store_counts_by_cohort": [8, 9, 4, 3],
+      "sku_count": 180,
+      "supplier_count": 24,
+      "customer_count": 1200,
+      "assortment_skus_per_store": 48,
+      "receipts_per_active_store_week": 4
+    },
+    "full": {
+      "store_counts_by_cohort": [24, 36, 24, 36],
+      "sku_count": 6000,
+      "supplier_count": 240,
+      "customer_count": 150000,
+      "assortment_skus_per_store": 480,
+      "receipts_per_active_store_week": 48
+    }
+  },
+  "seasonal_months": [11, 12],
+  "seasonal_multiplier": {"numerator": 3, "denominator": 2},
+  "web_orders_per_100_store_receipts": [
+    {"starts_on": "2002-01-01", "orders": 0},
+    {"starts_on": "2011-01-01", "orders": 5},
+    {"starts_on": "2015-01-01", "orders": 12},
+    {"starts_on": "2020-01-01", "orders": 28}
+  ],
+  "required_examples_per_profile": {
+    "fixed_kettle_tutorial": 1,
+    "source_qualified_customer_collision": 1,
+    "observed_zero_stock_close": 1,
+    "completed_split_partner_lines": 2,
+    "completed_single_partner_lines": 2,
+    "unaffected_partner_lines": 1,
+    "open_partner_lines": 1,
+    "acquired_discounted_receipts": 2,
+    "acquired_undiscounted_receipts": 2,
+    "legacy_baskets_with_lost_allocations": 1,
+    "web_orders_with_split_shipments": 1,
+    "web_orders_with_single_shipments": 1
+  }
+}

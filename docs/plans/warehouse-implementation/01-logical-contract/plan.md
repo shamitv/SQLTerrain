@@ -38,3 +38,5 @@ Check the pair’s proposed analyst catalog and ordinary docs for equality and i
 **2026-12-04 · 01.2.** Publish the shared [analyst catalog and guide](../../../../contract/v1/analyst/README.md) and the separate [maintainer rules](../../../../contract/v1/maintainer/rules.md). The 33-table slice includes source-qualified receipt, item and account keys, linked inventory and accounting evidence, and independently keyed partner messages and destination receipts.
 
 **2026-12-04 · 01.3.** The [portable record contract](../../../../contract/v1/portable-records.md) defines exact bytes, typed key comparison, the manifest, and the fixed-digest fixture. The Python validator checks types, key order and uniqueness, declared references, counts, and checksums.
+
+**2026-12-04 · 01.4.** The [population recipe](../../../../contract/v1/maintainer/profiles.json) and [generation notes](../../../../contract/v1/maintainer/generation.md) fix both profiles, stable seed and variant inputs, store cohorts, seasonal demand, web adoption, and minimum reserved examples.
