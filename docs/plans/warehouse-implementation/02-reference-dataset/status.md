@@ -4,7 +4,7 @@ Implementation state: In progress
 
 Prerequisite: Phase 01 delivered its [accepted v1 catalog, examples, and profile definitions](../../../../contract/v1/maintainer/handoff.md).
 
-Next action: Start **02.1** in the [checklist](to-do.md) with a small-profile run that reads the accepted catalog and input recipe.
+Next action: Finish the reproducibility, interruption, and business checks for both profiles in **02.5** and **02.6**.
 
 Blockers: None known.
 
@@ -17,3 +17,4 @@ Blockers: None known.
 | 2026-12-04 | Received the [Phase 01 contract and evidence](../../../../contract/v1/maintainer/handoff.md) for 02.1. Two validated fixture realizations establish the contract and reserved sample cases. | Implement the generator entry point in 02.1. |
 | 2026-12-04 | 02.1 and 02.4 established the disk-backed [bundle writer](../../../../tools/reference_bundle.py) and tested both validator backends on the v1 acceptance files. Both population profiles are in scope on the current catalog. | Wire the entry point and event generation into staged publication. |
 | 2026-12-04 | 02.2 and 02.3 added deterministic weekly retail activity, replenishment, lot movements, settlements, returns, and finance. Both small runs now contain 89,327 receipt headers and pass disk-backed catalog checks. | Verify the emitted business relationships, including the reserved witnesses and ordinary controls. |
+| 2026-12-04 | 02.1–02.4 wired the CLI and independently encoded partner updates from physical dispatches. Both small commands published 1,205,712 rows across 33 tables. The table manifests differ only for supplier messages. Invalid inputs and existing targets are rejected before staging. [Build commands](../../../../contract/v1/maintainer/reference-build.md). | Complete repeat runs and reconcile both profiles. |

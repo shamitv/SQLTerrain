@@ -36,3 +36,5 @@ Repeat each small-profile realization from the same inputs. Compare the analyst 
 **2026-12-04 · 02.1 and 02.4.** Phase 02 generates both profiles under the current 33-table contract. The [bundle writer](../../../../tools/reference_bundle.py) uses disposable disk-backed indexes for typed row order and independent key validation. Publication uses a fresh sibling directory and a final rename.
 
 **2026-12-04 · 02.2 and 02.3.** The [retail generator](../../../../tools/reference_population.py) schedules one week at a time. It links supplier receipts to inventory lots, consumes those lots in sale and dispatch order, and records returns and finance postings. A fixed panel of four small-profile or eight full-profile assortment items per store supports sampled closing balances.
+
+**2026-12-04 · 02.1–02.4.** The [reference build commands](../../../../contract/v1/maintainer/reference-build.md) publish both profiles and both variants against v1. Reserved rows come from the Phase 01 witnesses. Seeded delivery peers supplement those rows, with the physical dispatch evidence kept outside the shared analyst package.
