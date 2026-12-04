@@ -1,0 +1,17 @@
+# Phase 06 status
+
+Implementation state: Not started
+
+Prerequisite: Phase 05 supplies the eight verified databases and their parity and metadata comparisons. Phase 03 supplies the historical cases, paired shipment interpretations, and independent evidence. Phase 04 supplies the full-profile coverage criteria.
+
+Next open item: **06.1**, regenerate both realizations of each profile and compare their manifests across identical runs.
+
+Blockers: No known blocker beyond the upstream handoffs.
+
+## Work log
+
+| Date | Work and evidence | Next item |
+| --- | --- | --- |
+| 2026-12-03 | Wrote the [release plan](./plan.md) and [checklist](./to-do.md). No release artifact or verification run exists yet. | 06.1 |
+| 2026-12-03 | Revised 06.1–06.5 after reviewing the information available to an analyst. The plan specifies paired data checks, an underdetermined case, and separate analyst, tutorial, and maintainer deliveries. Implementation and release checks remain open. | Start 06.1 after the phase 05 handoff. |
+| 2026-12-03 | Aligned 06.2 with the phase 04 sales-feed migration. The release check now calls for measuring incomplete and duplicate coverage against settled receipts. | Start 06.1 after phase 05. |

@@ -1,0 +1,34 @@
+# Phase 06 · Verify and package the first release
+
+Deliver a versioned warehouse for exploration and for use as input to external talk-to-data tests. Maintainers verify properties of the data and its documentation. The external test owner handles prompting, system execution, and scoring.
+
+## Work order
+
+1. Regenerate each profile and realization twice into fresh directories using the same version, seed, and horizon. Compare checksums within each repeated build. Check the shared logical structure and the count of at least 200 populated business tables for each full realization under phase 04’s counting rule.
+2. Verify both realizations of both profiles on SQLite and PostgreSQL. For all eight loaded databases, repeat the named examples, the discovery checks below, and the phase 05 parity checks. Write the discovery queries against the business tables independently of generator code and compare their results with the maintainer expectations after execution.
+3. Write an analyst quick start covering access, source-system descriptions, vocabulary, and how to inspect tables. Give tutorial users a separate walkthrough from generation to the first sales comparison, with the default seed, horizon, worked queries and expected results.
+4. Package each analyst input as a database or loadable business data with ordinary documentation. Keep instructions and descriptions identical across the pair. Deliver worked examples separately. Give maintainers the logical catalog, source manifests, generator inputs, full rebuild recipe, reference queries, and evidence for each realization. Extract each package into a clean directory and inspect its contents and linked materials as its recipient would see them.
+
+## Business acceptance cases
+
+| Query | Expected result for the documented records |
+| --- | --- |
+| Compare sales of the $100 kettle across the original chain’s till cutover. | The May 31, 2016 row stores $100 and the June 1 row stores $90. Each yields $90 net before tax and returns. Old receipts with unknown discounts retain an unknown net amount. |
+| Join the loyalty member’s sales to the tier effective at the sale time. | The May 31 sale belongs to Silver. The member’s new Gold version takes effect June 1. |
+| Inspect store 17’s kettle stock around the missed June 2 close. | June 1 and June 3 have observations. June 2 has no closing observation. |
+| Look up local customer number 4817 after the acquisition. | The source-qualified lookup distinguishes the two people. |
+| Trace the late return and an order split between locations. | The sale-period report revises May and the refund posts in June. After aggregating shipment allocations to order-line grain, the order revenue equals its original line total. |
+
+## Discovery checks on the loaded rows
+
+- Use the same business question and scope for each realization. “How many units does this partner report shipped to date on the open line, and how can completed deliveries corroborate that figure?” Profile the candidate keys, event counts per order line, and the effect of joining shipment events directly to receipt lines in the selected period. Aggregate each side to the same grain before comparing totals.
+- On multiple completed, partially shipped lines, compare the sum of event quantities and the latest event quantity with the independently recorded units received. Only the sum should reconcile in one realization and only the latest in the other. Record the signed discrepancy and affected-line count for the wrong reading in each case, and show that both readings agree for ordinary single-shipment controls. Use unaffected sources or periods to establish the scope of the finding.
+- Apply the supported reading to the open line, which has no destination receipt yet. The maintainer example has at least five units ordered and the same two reported event values, 2 followed by 3, in both realizations. The reported quantity shipped to date is five under the incremental convention and three under the cumulative convention. Keep those expected answers in the maintainer evidence.
+- Check the acquired stores’ discounted sales against independent tender amounts on comparable receipts, and retain examples where an undiscounted sale fits either reading. For multi-line receipts with lost line-level discount detail, give two distinct allocations that both satisfy the observed receipt total and all available line evidence. Record the amount that remains knowable at receipt grain and why an exact allocation to a line is unsupported.
+- Check which sales tables cover the acquired stores’ migration. For the same store and trading period, identify receipts exclusive to each feed and receipts present in both. Quantify what each table alone misses and how much appending both overstates sales. The deduplicated set must reconcile to the independently settled receipts.
+
+## Acceptance and handoff
+
+Record the exact release inputs, engine versions, parity reports, and discovery evidence per load. Confirm that each realization yields the same business conclusions on both engines. Compare the pair’s exposed DDL and ordinary documentation within each engine, then inspect shared views, comments, examples, and file names for disclosed case keys or interpretations. Release evidence must also cover reproducing the tutorial in a fresh directory and rebuilding the full warehouse from its recipe.
+
+Track [work items](./to-do.md) and [status](./status.md) using the [after-work update procedure](../README.md).

@@ -1,0 +1,17 @@
+# Phase 05 · Load SQLite and PostgreSQL
+
+Give an analyst the same warehouse in a SQLite file or a PostgreSQL database. For each profile and realization, both loaders consume the same versioned JSON catalog, manifest, and UTF-8 JSON Lines from phase 04.
+
+## Work order
+
+1. Map logical types and declared constraints to each engine. Keep source keys intact. Preserve nulls, empty text, local trading dates, and timestamp precision. Use PostgreSQL exact numerics for decimals. On SQLite, use scaled integers for decimals whose declared precision fits and canonical text for wider decimals. Document the scale and query conversions for each representation.
+2. Render the catalog into each dialect. Check the manifest version and verify the files against their checksums before loading. Stream rows in dependency order and check enforceable keys and references, preserving the historical exceptions specified in the catalog.
+3. Load into a fresh destination and expose it on successful validation. Use a temporary sibling file for SQLite and a transaction for a new PostgreSQL schema. On a failed load, discard the temporary output or roll back the transaction. A retry against the same destination must succeed after the failure is corrected. Refuse to overwrite an existing warehouse.
+4. Read back every table from both engines. Decode physical values to the catalog’s logical types, reproduce its canonical row and field order, and compare per-table counts and checksums to the input manifest. Record the first divergent table and key on mismatch.
+5. Inspect each database as an analyst would receive it. Within each engine, compare the pair’s table and column definitions, keys, constraints, view bodies, comments, and other exposed metadata. Both realizations must expose identical definitions and the same ordinary documentation. Review that common material for clues that give away either realization’s rule or case keys. Preserve real source names, foreign keys, dates, and independent receipt records needed to investigate the data. Keep the generator’s rule catalog and verification outputs in maintainer materials.
+
+## Acceptance and handoff
+
+Load both realizations of each profile on both engines, yielding eight loads. Save each load’s manifest, engine version, row parity report, and analyst-visible metadata inventory. Interrupt a load mid-table, retry it, and verify the results contain each expected row once. Exercise a corrupt input file and confirm the loader identifies it. Hand phase 06 the eight verified databases, ordinary documentation, load commands, and type mappings, with the metadata comparison and verification records in the maintainer handoff.
+
+Track [work items](./to-do.md) and [status](./status.md) using the [after-work update procedure](../README.md).
