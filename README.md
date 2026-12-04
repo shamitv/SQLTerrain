@@ -4,6 +4,8 @@ DemoDataWarehouse will generate a synthetic data warehouse for Alder House, a fi
 
 The project is for analysts and data engineers who want to practice answering questions against that kind of history. For example, **can an analyst compare net sales across the year the retailer changed how it recorded discounts?** The same column survives the change, and its interpretation depends on when and where a sale occurred.
 
-This repository currently contains the project brief. The eventual generator will describe the logical schema and synthetic sample records independently of the database engine, so the same business history can be loaded into different systems. The technical precedent is [Chinook Database](https://github.com/lerocha/chinook-database#development).
+The warehouse will also supply data for external tests of talk-to-data systems. A system will have the database and ordinary table descriptions. To explain how many units a partner shipped, for example, it will need to inspect partial shipments, check which rows describe the same order line, and reconcile the partner’s feed with receipts at the destination. The plan includes two datasets with the same schema and documentation where that analysis leads to different conclusions.
 
-Read the [warehouse design brief](docs/warehouse-design.md) for the retailer’s timeline, the grains of its core tables, and a worked example of the discount change.
+This repository currently contains the project brief and implementation plan. The eventual generator will describe the logical schema and synthetic sample records independently of the database engine, so the same business history can be loaded into different systems. The technical precedent is [Chinook Database](https://github.com/lerocha/chinook-database#development).
+
+Read the [warehouse design brief](docs/warehouse-design.md) for the retailer’s timeline and the worked discount example. Contributors can follow the [six-phase implementation plan](docs/plans/warehouse-implementation/README.md) and the [repository instructions](AGENTS.md) for designing discovery cases and keeping phase records current.
