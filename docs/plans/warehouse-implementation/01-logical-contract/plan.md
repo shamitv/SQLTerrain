@@ -40,3 +40,5 @@ Check the pair’s proposed analyst catalog and ordinary docs for equality and i
 **2026-12-04 · 01.3.** The [portable record contract](../../../../contract/v1/portable-records.md) defines exact bytes, typed key comparison, the manifest, and the fixed-digest fixture. The Python validator checks types, key order and uniqueness, declared references, counts, and checksums.
 
 **2026-12-04 · 01.4.** The [population recipe](../../../../contract/v1/maintainer/profiles.json) and [generation notes](../../../../contract/v1/maintainer/generation.md) fix both profiles, stable seed and variant inputs, store cohorts, seasonal demand, web adoption, and minimum reserved examples.
+
+**2026-12-04 · 01.5.** The [handoff](../../../../contract/v1/maintainer/handoff.md) records the verification commands, exact fixture witnesses, analyst-package comparison, and paired shipment findings. Phase 02 can use the accepted v1 contract and recipe for its generator entry point.

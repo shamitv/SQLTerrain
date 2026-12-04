@@ -1,7 +1,10 @@
+from contextlib import closing
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 import tempfile
 import unittest
 
@@ -42,6 +45,35 @@ class WarehouseContractTest(unittest.TestCase):
         rows = [contract.decode_row(table, line) for line in raw.splitlines(keepends=True)]
         self.assertEqual([row["customer_no"] for row in rows], ["4817", "4817"])
         self.assertEqual(len({contract.primary_key(table, row) for row in rows}), 2)
+
+    def test_sqlite_fixture_readback_reproduces_digest(self):
+        table = contract.load_catalog(CATALOG)["receipt_line"]
+        raw = (FIXTURE / "valid/tables/receipt_line.jsonl").read_bytes()
+        rows = [contract.decode_row(table, line) for line in raw.splitlines(keepends=True)]
+        amounts = ("line_amount", "discount_amount")
+        with closing(sqlite3.connect(":memory:")) as database:
+            database.row_factory = sqlite3.Row
+            database.execute("""CREATE TABLE receipt_line (
+                sale_id TEXT, line_no INTEGER, trading_date TEXT, sold_at TEXT,
+                line_amount INTEGER, discount_amount INTEGER, item_text TEXT,
+                PRIMARY KEY (sale_id, line_no)
+            )""")
+            for row in rows:
+                physical = dict(row)
+                for field in amounts:
+                    if row[field] is not None:
+                        physical[field] = int(Decimal(row[field]).scaleb(2))
+                database.execute("INSERT INTO receipt_line VALUES (:sale_id, :line_no, :trading_date, :sold_at, "
+                                 ":line_amount, :discount_amount, :item_text)", physical)
+            queried = [dict(row) for row in database.execute("SELECT * FROM receipt_line ORDER BY line_no DESC")]
+        for row in queried:
+            for field in amounts:
+                if row[field] is not None:
+                    row[field] = format(Decimal(row[field]).scaleb(-2), ".2f")
+        ordered = sorted(queried, key=lambda row: contract.primary_key(table, row))
+        readback = b"".join(contract.encode_row(table, row) for row in ordered)
+        self.assertEqual(readback, raw)
+        self.assertEqual(hashlib.sha256(readback).hexdigest(), RECEIPT_HASH)
 
     def test_invalid_catalog_type(self):
         with self.assertRaisesRegex(contract.ContractError, "unsupported column type 'float'"):

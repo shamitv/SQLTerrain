@@ -1,10 +1,10 @@
 # Phase 01 status
 
-Implementation state: In progress
+Implementation state: Complete
 
 Prerequisite: The [warehouse design brief](../../../warehouse-design.md) is available.
 
-Next action: Verify both realizations and record the Phase 02 handoff in **01.5**.
+Next action: Start **02.1** from the [reference dataset checklist](../02-reference-dataset/to-do.md) and [accepted contract](../../../../contract/v1/maintainer/handoff.md).
 
 Blockers: None known.
 
@@ -20,3 +20,4 @@ Blockers: None known.
 | 2026-12-04 | 01.2 published the [33-table catalog](../../../../contract/v1/analyst/catalog.json), shared guide, and maintainer rules. Parsed the catalog and checked key targets, column types, and FK signatures. Portable record validation and disclosure checks remain in 01.3 and 01.5. | Define row files and the manifest in 01.3. |
 | 2026-12-04 | 01.3 published the [portable contract](../../../../contract/v1/portable-records.md). The validator accepted three tables and six rows. Unit tests reproduced the fixed receipt digest, accepted source-qualified accounts, and rejected the invalid files and unknown type. | Define profiles and variants in 01.4. |
 | 2026-12-04 | 01.4 published the [profiles](../../../../contract/v1/maintainer/profiles.json) and deterministic population rules. Checked both cohort totals, horizon, seed, variant default, and reserved examples against the roadmap and encoding fixture. | Verify both realizations and hand off in 01.5. |
+| 2026-12-04 | 01.5 passed 13 unit tests. Both 33-table, 168-row examples validated with identical analyst files. Completed receipts support 5 versus 3 units on the open line. The fixed tutorial and two lost-discount allocations passed. SQLite fixture readback reproduced the pinned digest. [Evidence and handoff](../../../../contract/v1/maintainer/handoff.md). | Start 02.1 using the v1 contract. |

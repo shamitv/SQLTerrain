@@ -40,4 +40,4 @@ Update all three files in every phase touched by a work session, including parti
 3. Append a dated entry to `status.md` with the task IDs, work performed, evidence (a path, command and result, or review finding), blockers, and the next task. Set the current state to **Not started**, **In progress**, **Blocked**, or **Complete**. A phase is complete when its checklist and handoff checks pass.
 4. If the work changes a downstream handoff, update the receiving phase’s documents in the same session. Update this index when a phase’s purpose, order, or handoff changes.
 
-The first work session produced planning documents. Implementation starts at [task 01.1](01-logical-contract/to-do.md).
+Phase 01 completed its [v1 contract handoff](../../../contract/v1/maintainer/handoff.md). Implementation resumes with the generator entry point in [task 02.1](02-reference-dataset/to-do.md).

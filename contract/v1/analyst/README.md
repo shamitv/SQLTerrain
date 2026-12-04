@@ -10,6 +10,6 @@ The warehouse contains records from Alder House stores, its regional acquisition
 
 ## Finding related records
 
-- A supplier's shipment quantity update identifies a purchase order line. `update_no` orders messages from that source for the line. Goods receipts record units checked in at the destination and also identify the purchase order line. An order, shipment update, and receipt can have different dates.
+- A supplier's shipment quantity update identifies a purchase order line. `update_no` orders messages from that source for the line. Goods receipts record units checked in at the destination and also identify the purchase order line. `line_status` records the procurement status, such as open or closed. An order, shipment update, and receipt can have different dates.
 - Web shipment lines allocate dispatched units to web order lines. Each order line retains its own merchandise amount. Inventory movements refer to stock lots and physical locations. Store daily balances represent observed stock at close. The absence of an observation leaves the closing quantity unknown.
 - A return line carries the original store or web sale-line identifiers. Refunds refer to returns. Ledger entries can reference the store receipt or refund, and journal lines record the associated debits and credits.

@@ -1,0 +1,224 @@
+{
+  "accounting_period": [
+    {"period_id":"2016-05","starts_on":"2016-05-01","ends_before":"2016-06-01","closed_at":"2016-06-02T20:00:00.000000Z"},
+    {"period_id":"2016-06","starts_on":"2016-06-01","ends_before":"2016-07-01","closed_at":"2016-07-02T20:00:00.000000Z"}
+  ],
+  "customer": [
+    {"customer_id":1041},
+    {"customer_id":8901}
+  ],
+  "customer_account": [
+    {"source_id":"alder_loyalty","customer_no":"4817","opened_on":"2014-05-01"},
+    {"source_id":"regional_loyalty","customer_no":"4817","opened_on":"2013-10-01"}
+  ],
+  "customer_account_mapping": [
+    {"source_id":"alder_loyalty","customer_no":"4817","valid_from":"2014-05-01T12:00:00.000000Z","valid_to":null,"customer_id":1041},
+    {"source_id":"regional_loyalty","customer_no":"4817","valid_from":"2013-10-01T12:00:00.000000Z","valid_to":null,"customer_id":8901}
+  ],
+  "customer_tier_history": [
+    {"source_id":"alder_loyalty","customer_no":"4817","valid_from":"2014-05-01T12:00:00.000000Z","valid_to":"2016-06-01T04:00:00.000000Z","tier_name":"Silver"},
+    {"source_id":"alder_loyalty","customer_no":"4817","valid_from":"2016-06-01T04:00:00.000000Z","valid_to":null,"tier_name":"Gold"},
+    {"source_id":"regional_loyalty","customer_no":"4817","valid_from":"2013-10-01T12:00:00.000000Z","valid_to":null,"tier_name":"Standard"}
+  ],
+  "goods_receipt": [
+    {"receiving_id":"GR-160530-01","location_id":17,"received_at":"2016-05-30T14:00:00.000000Z"},
+    {"receiving_id":"GR-2107-01-1","location_id":101,"received_at":"2021-07-13T13:00:00.000000Z"},
+    {"receiving_id":"GR-2107-01-2","location_id":101,"received_at":"2021-07-14T13:00:00.000000Z"},
+    {"receiving_id":"GR-2107-02-1","location_id":101,"received_at":"2021-07-13T13:00:00.000000Z"},
+    {"receiving_id":"GR-2107-02-2","location_id":101,"received_at":"2021-07-14T13:00:00.000000Z"},
+    {"receiving_id":"GR-2107-03-1","location_id":101,"received_at":"2021-07-13T13:00:00.000000Z"},
+    {"receiving_id":"GR-2107-04-1","location_id":101,"received_at":"2021-07-13T13:00:00.000000Z"},
+    {"receiving_id":"GR-2107-06-1","location_id":101,"received_at":"2021-07-13T13:00:00.000000Z"},
+    {"receiving_id":"GR-2107-06-2","location_id":101,"received_at":"2021-07-14T13:00:00.000000Z"}
+  ],
+  "goods_receipt_line": [
+    {"receiving_id":"GR-160530-01","line_no":1,"order_id":"PO-160527-01","order_line_no":1,"lot_id":"LT-160530-01","received_qty":2},
+    {"receiving_id":"GR-2107-01-1","line_no":1,"order_id":"PO-2107-01","order_line_no":1,"lot_id":"LT-2107-01-1","received_qty":3},
+    {"receiving_id":"GR-2107-01-2","line_no":1,"order_id":"PO-2107-01","order_line_no":1,"lot_id":"LT-2107-01-2","received_qty":5},
+    {"receiving_id":"GR-2107-02-1","line_no":1,"order_id":"PO-2107-02","order_line_no":1,"lot_id":"LT-2107-02-1","received_qty":2},
+    {"receiving_id":"GR-2107-02-2","line_no":1,"order_id":"PO-2107-02","order_line_no":1,"lot_id":"LT-2107-02-2","received_qty":3},
+    {"receiving_id":"GR-2107-03-1","line_no":1,"order_id":"PO-2107-03","order_line_no":1,"lot_id":"LT-2107-03-1","received_qty":4},
+    {"receiving_id":"GR-2107-04-1","line_no":1,"order_id":"PO-2107-04","order_line_no":1,"lot_id":"LT-2107-04-1","received_qty":6},
+    {"receiving_id":"GR-2107-06-1","line_no":1,"order_id":"PO-2107-06","order_line_no":1,"lot_id":"LT-2107-06-1","received_qty":1},
+    {"receiving_id":"GR-2107-06-2","line_no":1,"order_id":"PO-2107-06","order_line_no":1,"lot_id":"LT-2107-06-2","received_qty":2}
+  ],
+  "ledger_entry": [
+    {"entry_id":"JE-160531-01","period_id":"2016-05","posting_date":"2016-05-31","posted_at":"2016-06-01T02:00:00.000000Z","source_id":"alder_finance","currency":"USD","refund_id":null,"sale_source_id":"alder_pos","sale_store_id":17,"sale_till_no":"02","sale_trading_date":"2016-05-31","sale_receipt_no":"1049"},
+    {"entry_id":"JE-160601-01","period_id":"2016-06","posting_date":"2016-06-01","posted_at":"2016-06-01T19:00:00.000000Z","source_id":"alder_finance","currency":"USD","refund_id":null,"sale_source_id":"alder_pos","sale_store_id":17,"sale_till_no":"02","sale_trading_date":"2016-06-01","sale_receipt_no":"1008"},
+    {"entry_id":"JE-160610-01","period_id":"2016-06","posting_date":"2016-06-10","posted_at":"2016-06-10T13:00:00.000000Z","source_id":"alder_finance","currency":"USD","refund_id":"RF-160610-01","sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null}
+  ],
+  "ledger_line": [
+    {"entry_id":"JE-160531-01","line_no":1,"account_code":"tender_clearing","debit_amount":"97.20","credit_amount":"0.00"},
+    {"entry_id":"JE-160531-01","line_no":2,"account_code":"merchandise_sales","debit_amount":"0.00","credit_amount":"90.00"},
+    {"entry_id":"JE-160531-01","line_no":3,"account_code":"tax_payable","debit_amount":"0.00","credit_amount":"7.20"},
+    {"entry_id":"JE-160601-01","line_no":1,"account_code":"tender_clearing","debit_amount":"97.20","credit_amount":"0.00"},
+    {"entry_id":"JE-160601-01","line_no":2,"account_code":"merchandise_sales","debit_amount":"0.00","credit_amount":"90.00"},
+    {"entry_id":"JE-160601-01","line_no":3,"account_code":"tax_payable","debit_amount":"0.00","credit_amount":"7.20"},
+    {"entry_id":"JE-160610-01","line_no":1,"account_code":"sales_returns","debit_amount":"90.00","credit_amount":"0.00"},
+    {"entry_id":"JE-160610-01","line_no":2,"account_code":"tax_payable","debit_amount":"7.20","credit_amount":"0.00"},
+    {"entry_id":"JE-160610-01","line_no":3,"account_code":"tender_clearing","debit_amount":"0.00","credit_amount":"97.20"}
+  ],
+  "location": [
+    {"location_id":17,"location_name":"Linden Street","location_type":"store","time_zone":"America/New_York","opened_on":"2009-01-01","closed_on":null,"stock_feed_from":"2014-01-01"},
+    {"location_id":24,"location_name":"River Road","location_type":"store","time_zone":"America/New_York","opened_on":"2018-01-01","closed_on":null,"stock_feed_from":"2018-01-01"},
+    {"location_id":101,"location_name":"Riverside distribution center","location_type":"distribution_center","time_zone":"America/New_York","opened_on":"2011-01-01","closed_on":null,"stock_feed_from":null}
+  ],
+  "outbound_shipment": [
+    {"shipment_id":"SH-210403-01","ship_from_location_id":101,"shipped_at":"2021-04-03T12:00:00.000000Z"},
+    {"shipment_id":"SH-210403-02","ship_from_location_id":101,"shipped_at":"2021-04-03T12:00:00.000000Z"},
+    {"shipment_id":"SH-210404-01","ship_from_location_id":17,"shipped_at":"2021-04-04T12:00:00.000000Z"}
+  ],
+  "outbound_shipment_line": [
+    {"shipment_id":"SH-210403-01","line_no":1,"web_order_id":"WB-210402-01","order_line_no":1,"shipped_qty":2},
+    {"shipment_id":"SH-210403-02","line_no":1,"web_order_id":"WB-210402-02","order_line_no":1,"shipped_qty":1},
+    {"shipment_id":"SH-210404-01","line_no":1,"web_order_id":"WB-210402-01","order_line_no":1,"shipped_qty":3}
+  ],
+  "product": [
+    {"sku":"APR-040","product_name":"Canvas apron","unit_of_measure":"each"},
+    {"sku":"KTL-100","product_name":"Stainless steel kettle","unit_of_measure":"each"},
+    {"sku":"TRV-060","product_name":"Cast iron trivet","unit_of_measure":"each"}
+  ],
+  "product_mapping": [
+    {"source_id":"alder_pos","local_item_code":"A113","valid_from":"2002-01-01","valid_to":null,"sku":"KTL-100"},
+    {"source_id":"alder_pos","local_item_code":"A202","valid_from":"2002-01-01","valid_to":null,"sku":"TRV-060"},
+    {"source_id":"alder_pos","local_item_code":"A351","valid_from":"2002-01-01","valid_to":null,"sku":"APR-040"},
+    {"source_id":"regional_pos","local_item_code":"R113","valid_from":"2018-01-01","valid_to":null,"sku":"KTL-100"},
+    {"source_id":"regional_pos","local_item_code":"R202","valid_from":"2018-01-01","valid_to":null,"sku":"TRV-060"},
+    {"source_id":"regional_pos","local_item_code":"R351","valid_from":"2018-01-01","valid_to":null,"sku":"APR-040"}
+  ],
+  "purchase_order": [
+    {"order_id":"PO-160527-01","supplier_id":41,"destination_id":17,"ordered_on":"2016-05-27","currency":"USD"},
+    {"order_id":"PO-2107-01","supplier_id":41,"destination_id":101,"ordered_on":"2021-07-05","currency":"USD"},
+    {"order_id":"PO-2107-02","supplier_id":52,"destination_id":101,"ordered_on":"2021-07-05","currency":"USD"},
+    {"order_id":"PO-2107-03","supplier_id":41,"destination_id":101,"ordered_on":"2021-07-05","currency":"USD"},
+    {"order_id":"PO-2107-04","supplier_id":41,"destination_id":101,"ordered_on":"2021-07-05","currency":"USD"},
+    {"order_id":"PO-2107-05","supplier_id":41,"destination_id":101,"ordered_on":"2021-07-05","currency":"USD"},
+    {"order_id":"PO-2107-06","supplier_id":41,"destination_id":101,"ordered_on":"2021-07-05","currency":"USD"}
+  ],
+  "purchase_order_line": [
+    {"order_id":"PO-160527-01","line_no":1,"sku":"KTL-100","ordered_qty":2,"line_status":"closed","unit_cost":"50.00"},
+    {"order_id":"PO-2107-01","line_no":1,"sku":"KTL-100","ordered_qty":8,"line_status":"closed","unit_cost":"20.00"},
+    {"order_id":"PO-2107-02","line_no":1,"sku":"APR-040","ordered_qty":5,"line_status":"closed","unit_cost":"20.00"},
+    {"order_id":"PO-2107-03","line_no":1,"sku":"TRV-060","ordered_qty":4,"line_status":"closed","unit_cost":"20.00"},
+    {"order_id":"PO-2107-04","line_no":1,"sku":"KTL-100","ordered_qty":6,"line_status":"closed","unit_cost":"20.00"},
+    {"order_id":"PO-2107-05","line_no":1,"sku":"KTL-100","ordered_qty":8,"line_status":"open","unit_cost":"20.00"},
+    {"order_id":"PO-2107-06","line_no":1,"sku":"TRV-060","ordered_qty":3,"line_status":"closed","unit_cost":"20.00"}
+  ],
+  "refund": [
+    {"refund_id":"RF-160610-01","return_id":"RT-160610-01","refunded_at":"2016-06-10T13:00:00.000000Z","refund_amount":"97.20","currency":"USD"}
+  ],
+  "return_header": [
+    {"return_id":"RT-160610-01","source_id":"alder_pos","location_id":17,"returned_at":"2016-06-10T13:00:00.000000Z"}
+  ],
+  "return_line": [
+    {"return_id":"RT-160610-01","line_no":1,"returned_qty":1,"sale_source_id":"alder_pos","sale_store_id":17,"sale_till_no":"02","sale_trading_date":"2016-05-31","sale_receipt_no":"1049","sale_line_no":1,"web_order_id":null,"web_order_line_no":null}
+  ],
+  "source_item": [
+    {"source_id":"alder_pos","local_item_code":"A113"},
+    {"source_id":"alder_pos","local_item_code":"A202"},
+    {"source_id":"alder_pos","local_item_code":"A351"},
+    {"source_id":"regional_pos","local_item_code":"R113"},
+    {"source_id":"regional_pos","local_item_code":"R202"},
+    {"source_id":"regional_pos","local_item_code":"R351"}
+  ],
+  "source_system": [
+    {"source_id":"alder_finance","source_name":"Alder House general ledger","active_from":"2002-01-01","active_through":null},
+    {"source_id":"alder_loyalty","source_name":"Alder House loyalty","active_from":"2009-01-01","active_through":null},
+    {"source_id":"alder_pos","source_name":"Alder House point of sale","active_from":"2002-01-01","active_through":null},
+    {"source_id":"east_freight","source_name":"East Freight","active_from":"2020-01-01","active_through":null},
+    {"source_id":"north_freight","source_name":"North Freight","active_from":"2020-01-01","active_through":null},
+    {"source_id":"regional_loyalty","source_name":"Regional loyalty","active_from":"2013-01-01","active_through":null},
+    {"source_id":"regional_pos","source_name":"Regional point of sale","active_from":"2018-01-01","active_through":null},
+    {"source_id":"web_shop","source_name":"Alder House web shop","active_from":"2011-01-01","active_through":null}
+  ],
+  "stock_lot": [
+    {"lot_id":"LT-160530-01","sku":"KTL-100"},
+    {"lot_id":"LT-2107-01-1","sku":"KTL-100"},
+    {"lot_id":"LT-2107-01-2","sku":"KTL-100"},
+    {"lot_id":"LT-2107-02-1","sku":"APR-040"},
+    {"lot_id":"LT-2107-02-2","sku":"APR-040"},
+    {"lot_id":"LT-2107-03-1","sku":"TRV-060"},
+    {"lot_id":"LT-2107-04-1","sku":"KTL-100"},
+    {"lot_id":"LT-2107-06-1","sku":"TRV-060"},
+    {"lot_id":"LT-2107-06-2","sku":"TRV-060"}
+  ],
+  "stock_movement": [
+    {"movement_id":"MV-160530-01","location_id":17,"lot_id":"LT-160530-01","occurred_at":"2016-05-30T14:00:00.000000Z","quantity_delta":2,"receiving_id":"GR-160530-01","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-160531-01","location_id":17,"lot_id":"LT-160530-01","occurred_at":"2016-06-01T00:30:00.000000Z","quantity_delta":-1,"receiving_id":null,"receiving_line_no":null,"sale_source_id":"alder_pos","sale_store_id":17,"sale_till_no":"02","sale_trading_date":"2016-05-31","sale_receipt_no":"1049","sale_line_no":1,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-160601-01","location_id":17,"lot_id":"LT-160530-01","occurred_at":"2016-06-01T14:00:00.000000Z","quantity_delta":-1,"receiving_id":null,"receiving_line_no":null,"sale_source_id":"alder_pos","sale_store_id":17,"sale_till_no":"02","sale_trading_date":"2016-06-01","sale_receipt_no":"1008","sale_line_no":1,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-160610-01","location_id":17,"lot_id":"LT-160530-01","occurred_at":"2016-06-10T13:00:00.000000Z","quantity_delta":1,"receiving_id":null,"receiving_line_no":null,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":"RT-160610-01","return_line_no":1},
+    {"movement_id":"MV-2107-01-1","location_id":101,"lot_id":"LT-2107-01-1","occurred_at":"2021-07-13T13:00:00.000000Z","quantity_delta":3,"receiving_id":"GR-2107-01-1","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-2107-01-2","location_id":101,"lot_id":"LT-2107-01-2","occurred_at":"2021-07-14T13:00:00.000000Z","quantity_delta":5,"receiving_id":"GR-2107-01-2","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-2107-02-1","location_id":101,"lot_id":"LT-2107-02-1","occurred_at":"2021-07-13T13:00:00.000000Z","quantity_delta":2,"receiving_id":"GR-2107-02-1","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-2107-02-2","location_id":101,"lot_id":"LT-2107-02-2","occurred_at":"2021-07-14T13:00:00.000000Z","quantity_delta":3,"receiving_id":"GR-2107-02-2","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-2107-03-1","location_id":101,"lot_id":"LT-2107-03-1","occurred_at":"2021-07-13T13:00:00.000000Z","quantity_delta":4,"receiving_id":"GR-2107-03-1","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-2107-04-1","location_id":101,"lot_id":"LT-2107-04-1","occurred_at":"2021-07-13T13:00:00.000000Z","quantity_delta":6,"receiving_id":"GR-2107-04-1","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-2107-06-1","location_id":101,"lot_id":"LT-2107-06-1","occurred_at":"2021-07-13T13:00:00.000000Z","quantity_delta":1,"receiving_id":"GR-2107-06-1","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null},
+    {"movement_id":"MV-2107-06-2","location_id":101,"lot_id":"LT-2107-06-2","occurred_at":"2021-07-14T13:00:00.000000Z","quantity_delta":2,"receiving_id":"GR-2107-06-2","receiving_line_no":1,"sale_source_id":null,"sale_store_id":null,"sale_till_no":null,"sale_trading_date":null,"sale_receipt_no":null,"sale_line_no":null,"return_id":null,"return_line_no":null}
+  ],
+  "store_inventory_daily": [
+    {"store_id":17,"sku":"KTL-100","trading_date":"2016-05-31","on_hand_qty":1},
+    {"store_id":17,"sku":"KTL-100","trading_date":"2016-06-01","on_hand_qty":0},
+    {"store_id":17,"sku":"KTL-100","trading_date":"2016-06-03","on_hand_qty":0},
+    {"store_id":17,"sku":"KTL-100","trading_date":"2016-06-04","on_hand_qty":0},
+    {"store_id":17,"sku":"KTL-100","trading_date":"2016-06-10","on_hand_qty":1}
+  ],
+  "store_inventory_monthly": [
+    {"store_id":17,"sku":"KTL-100","count_date":"2016-05-31","counted_qty":1}
+  ],
+  "store_receipt_tax": [
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-14","receipt_no":"1030","tax_no":1,"tax_amount":"3.20"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-15","receipt_no":"1021","tax_no":1,"tax_amount":"6.80"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"02","trading_date":"2016-05-31","receipt_no":"1049","tax_no":1,"tax_amount":"7.20"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"02","trading_date":"2016-06-01","receipt_no":"1008","tax_no":1,"tax_amount":"7.20"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1341","tax_no":1,"tax_amount":"5.04"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1342","tax_no":1,"tax_amount":"2.56"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-15","receipt_no":"1303","tax_no":1,"tax_amount":"1.60"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-15","receipt_no":"1304","tax_no":1,"tax_amount":"4.80"}
+  ],
+  "store_receipt_tender": [
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-14","receipt_no":"1030","tender_no":1,"tender_type":"card","settled_at":"2015-10-14T16:00:00.000000Z","settled_amount":"43.20","change_amount":"0.00"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-15","receipt_no":"1021","tender_no":1,"tender_type":"card","settled_at":"2015-10-15T18:00:00.000000Z","settled_amount":"91.80","change_amount":"0.00"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"02","trading_date":"2016-05-31","receipt_no":"1049","tender_no":1,"tender_type":"card","settled_at":"2016-06-01T00:30:00.000000Z","settled_amount":"97.20","change_amount":"0.00"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"02","trading_date":"2016-06-01","receipt_no":"1008","tender_no":1,"tender_type":"card","settled_at":"2016-06-01T14:00:00.000000Z","settled_amount":"97.20","change_amount":"0.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1341","tender_no":1,"tender_type":"cash","settled_at":"2018-04-14T16:00:00.000000Z","settled_amount":"50.00","change_amount":"10.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1341","tender_no":2,"tender_type":"card","settled_at":"2018-04-14T16:00:00.000000Z","settled_amount":"28.04","change_amount":"0.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1342","tender_no":1,"tender_type":"card","settled_at":"2018-04-14T16:00:00.000000Z","settled_amount":"34.56","change_amount":"0.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-15","receipt_no":"1303","tender_no":1,"tender_type":"card","settled_at":"2018-04-15T16:00:00.000000Z","settled_amount":"21.60","change_amount":"0.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-15","receipt_no":"1304","tender_no":1,"tender_type":"card","settled_at":"2018-04-15T16:00:00.000000Z","settled_amount":"64.80","change_amount":"0.00"}
+  ],
+  "store_sale_line": [
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-14","receipt_no":"1030","line_no":1,"local_item_code":"A351","quantity":1,"line_amount":"40.00","discount_amount":"0.00"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-15","receipt_no":"1021","line_no":1,"local_item_code":"A202","quantity":1,"line_amount":"60.00","discount_amount":null},
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-15","receipt_no":"1021","line_no":2,"local_item_code":"A351","quantity":1,"line_amount":"40.00","discount_amount":null},
+    {"source_id":"alder_pos","store_id":17,"till_no":"02","trading_date":"2016-05-31","receipt_no":"1049","line_no":1,"local_item_code":"A113","quantity":1,"line_amount":"100.00","discount_amount":"10.00"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"02","trading_date":"2016-06-01","receipt_no":"1008","line_no":1,"local_item_code":"A113","quantity":1,"line_amount":"90.00","discount_amount":"10.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1341","line_no":1,"local_item_code":"R113","quantity":1,"line_amount":"45.00","discount_amount":"5.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1341","line_no":2,"local_item_code":"R202","quantity":1,"line_amount":"18.00","discount_amount":"2.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1342","line_no":1,"local_item_code":"R351","quantity":1,"line_amount":"32.00","discount_amount":"8.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-15","receipt_no":"1303","line_no":1,"local_item_code":"R202","quantity":1,"line_amount":"20.00","discount_amount":"0.00"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-15","receipt_no":"1304","line_no":1,"local_item_code":"R113","quantity":1,"line_amount":"60.00","discount_amount":"0.00"}
+  ],
+  "store_sale_receipt": [
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-14","receipt_no":"1030","sold_at":"2015-10-14T16:00:00.000000Z","customer_source_id":null,"customer_no":null,"currency":"USD"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"01","trading_date":"2015-10-15","receipt_no":"1021","sold_at":"2015-10-15T18:00:00.000000Z","customer_source_id":null,"customer_no":null,"currency":"USD"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"02","trading_date":"2016-05-31","receipt_no":"1049","sold_at":"2016-06-01T00:30:00.000000Z","customer_source_id":"alder_loyalty","customer_no":"4817","currency":"USD"},
+    {"source_id":"alder_pos","store_id":17,"till_no":"02","trading_date":"2016-06-01","receipt_no":"1008","sold_at":"2016-06-01T14:00:00.000000Z","customer_source_id":"alder_loyalty","customer_no":"4817","currency":"USD"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1341","sold_at":"2018-04-14T16:00:00.000000Z","customer_source_id":"regional_loyalty","customer_no":"4817","currency":"USD"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-14","receipt_no":"1342","sold_at":"2018-04-14T16:00:00.000000Z","customer_source_id":"regional_loyalty","customer_no":"4817","currency":"USD"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-15","receipt_no":"1303","sold_at":"2018-04-15T16:00:00.000000Z","customer_source_id":"regional_loyalty","customer_no":"4817","currency":"USD"},
+    {"source_id":"regional_pos","store_id":24,"till_no":"01","trading_date":"2018-04-15","receipt_no":"1304","sold_at":"2018-04-15T16:00:00.000000Z","customer_source_id":"regional_loyalty","customer_no":"4817","currency":"USD"}
+  ],
+  "supplier": [
+    {"supplier_id":41,"supplier_name":"Henslow Housewares"},
+    {"supplier_id":52,"supplier_name":"Birch Mill Textiles"}
+  ],
+  "web_order": [
+    {"web_order_id":"WB-210402-01","source_id":"web_shop","placed_at":"2021-04-02T12:00:00.000000Z","customer_source_id":null,"customer_no":null,"currency":"USD"},
+    {"web_order_id":"WB-210402-02","source_id":"web_shop","placed_at":"2021-04-02T12:00:00.000000Z","customer_source_id":null,"customer_no":null,"currency":"USD"}
+  ],
+  "web_order_line": [
+    {"web_order_id":"WB-210402-01","line_no":1,"sku":"TRV-060","ordered_qty":5,"net_merchandise_amount":"150.00"},
+    {"web_order_id":"WB-210402-02","line_no":1,"sku":"APR-040","ordered_qty":1,"net_merchandise_amount":"40.00"}
+  ]
+}

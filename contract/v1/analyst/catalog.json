@@ -199,6 +199,7 @@
         {"name": "line_no", "type": "integer", "nullable": false},
         {"name": "sku", "type": "text", "nullable": false},
         {"name": "ordered_qty", "type": "integer", "nullable": false},
+        {"name": "line_status", "type": "text", "nullable": false},
         {"name": "unit_cost", "type": "decimal", "nullable": false, "precision": 14, "scale": 2}
       ],
       "primary_key": ["order_id", "line_no"],
