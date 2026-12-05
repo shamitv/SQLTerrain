@@ -131,10 +131,11 @@ def _may_merchandise_adjustment(bundle):
             "may_merchandise_change": str(-returned_merchandise)}
 
 
-def verify_history(event, running, register):
-    require(event.manifest["catalog_version"] == running.manifest["catalog_version"] == register["catalog_version"] == "1.1.0",
-            "historical verification requires catalog 1.1.0")
-    report = verify_pair(event, running, catalog_home=V1_1)
+def verify_history(event, running, register, *, catalog_home=V1_1):
+    version = read_json(catalog_home / "analyst/catalog.json")["catalog_version"]
+    require(event.manifest["catalog_version"] == running.manifest["catalog_version"] == version
+            and register["catalog_version"] == "1.1.0", f"historical verification requires catalog {version} and the Phase 3 register")
+    report = verify_pair(event, running, catalog_home=catalog_home)
     forbidden = (b"R70108", b"AR-210712-1730", b"WB-220414-18", b"4817", b"unresolved_item_import", b"repeated_shipment_arrival")
     require(all(token not in data for data in event.analyst_bytes().values() for token in forbidden), "history scenario disclosed in analyst materials")
     # The base comparison establishes identical bytes for every table except logical shipment messages.
