@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 
 VERSION = "1.0.0"
-SUPPORTED_VERSIONS = (VERSION, "1.1.0")
+SUPPORTED_VERSIONS = (VERSION, "1.1.0", "1.2.0")
 KEY_TYPES = {"text", "integer", "date", "timestamp"}
 TYPES = KEY_TYPES | {"boolean", "decimal"}
 DOMAINS = {"sales", "customers", "products", "suppliers", "inventory", "fulfillment", "finance", "reference"}
