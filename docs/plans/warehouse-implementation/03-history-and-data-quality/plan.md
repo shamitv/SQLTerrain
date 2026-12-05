@@ -39,3 +39,7 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 ## Phase 02 handoff
 
 **2026-12-04 · 03.1.** The [verified v1 reference pairs](../../../../contract/v1/maintainer/reference-handoff.md) supply build recipes, fixed witness identifiers, independent receipts and tenders, and results for both profile sizes. Begin the scenario register with the small pair, including the store-wide scope of store 17’s missed stock close.
+
+## Implementation records
+
+**2026-12-05 · 03.1.** The [scenario register](../../../../contract/v1.1/maintainer/scenarios.json) records the four eras, competing interpretations, independent observations, and exact expected exception keys. The additive `1.1.0` catalog keeps existing table definitions and adds five intake and fulfillment tables. Acceptance repeats both small variants and verifies each full variant once.

@@ -1,0 +1,761 @@
+{"catalog_version": "1.1.0", "tables": [
+    {
+      "name": "source_system",
+      "domain": "reference",
+      "description": "Issuing system or trading partner feed.",
+      "grain": "One source per source ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "source_name", "type": "text", "nullable": false},
+        {"name": "active_from", "type": "date", "nullable": false},
+        {"name": "active_through", "type": "date", "nullable": true}
+      ],
+      "primary_key": ["source_id"],
+      "unique_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "location",
+      "domain": "inventory",
+      "description": "Store or distribution site with its local trading time zone.",
+      "grain": "One physical location per location ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "location_id", "type": "integer", "nullable": false},
+        {"name": "location_name", "type": "text", "nullable": false},
+        {"name": "location_type", "type": "text", "nullable": false},
+        {"name": "time_zone", "type": "text", "nullable": false},
+        {"name": "opened_on", "type": "date", "nullable": false},
+        {"name": "closed_on", "type": "date", "nullable": true},
+        {"name": "stock_feed_from", "type": "date", "nullable": true}
+      ],
+      "primary_key": ["location_id"],
+      "unique_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "product",
+      "domain": "products",
+      "description": "Merchandise stock keeping unit.",
+      "grain": "One product per SKU.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "sku", "type": "text", "nullable": false},
+        {"name": "product_name", "type": "text", "nullable": false},
+        {"name": "unit_of_measure", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["sku"],
+      "unique_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "source_item",
+      "domain": "products",
+      "description": "Item identifier issued by a selling system.",
+      "grain": "One item code per source.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "local_item_code", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["source_id", "local_item_code"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id"], "table": "source_system", "references": ["source_id"]}
+      ]
+    },
+    {
+      "name": "product_mapping",
+      "domain": "products",
+      "description": "Effective-dated mapping from a source item to merchandise.",
+      "grain": "One mapping version per source item and start date.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "local_item_code", "type": "text", "nullable": false},
+        {"name": "valid_from", "type": "date", "nullable": false},
+        {"name": "valid_to", "type": "date", "nullable": true},
+        {"name": "sku", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["source_id", "local_item_code", "valid_from"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "local_item_code"], "table": "source_item", "references": ["source_id", "local_item_code"]},
+        {"columns": ["sku"], "table": "product", "references": ["sku"]}
+      ]
+    },
+    {
+      "name": "customer",
+      "domain": "customers",
+      "description": "Identified warehouse customer.",
+      "grain": "One identified customer per warehouse customer ID.",
+      "coverage": {"from": "2009-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "customer_id", "type": "integer", "nullable": false}
+      ],
+      "primary_key": ["customer_id"],
+      "unique_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "customer_account",
+      "domain": "customers",
+      "description": "Account issued by a customer system.",
+      "grain": "One account per source and local customer number.",
+      "coverage": {"from": "2009-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "customer_no", "type": "text", "nullable": false},
+        {"name": "opened_on", "type": "date", "nullable": false}
+      ],
+      "primary_key": ["source_id", "customer_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id"], "table": "source_system", "references": ["source_id"]}
+      ]
+    },
+    {
+      "name": "customer_account_mapping",
+      "domain": "customers",
+      "description": "Effective-dated mapping from an account to a warehouse customer.",
+      "grain": "One mapping version per account and start instant.",
+      "coverage": {"from": "2009-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "customer_no", "type": "text", "nullable": false},
+        {"name": "valid_from", "type": "timestamp", "nullable": false},
+        {"name": "valid_to", "type": "timestamp", "nullable": true},
+        {"name": "customer_id", "type": "integer", "nullable": false}
+      ],
+      "primary_key": ["source_id", "customer_no", "valid_from"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "customer_no"], "table": "customer_account", "references": ["source_id", "customer_no"]},
+        {"columns": ["customer_id"], "table": "customer", "references": ["customer_id"]}
+      ]
+    },
+    {
+      "name": "customer_tier_history",
+      "domain": "customers",
+      "description": "Loyalty tier effective during a membership interval.",
+      "grain": "One tier version per account and start instant.",
+      "coverage": {"from": "2009-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "customer_no", "type": "text", "nullable": false},
+        {"name": "valid_from", "type": "timestamp", "nullable": false},
+        {"name": "valid_to", "type": "timestamp", "nullable": true},
+        {"name": "tier_name", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["source_id", "customer_no", "valid_from"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "customer_no"], "table": "customer_account", "references": ["source_id", "customer_no"]}
+      ]
+    },
+    {
+      "name": "supplier",
+      "domain": "suppliers",
+      "description": "Merchandise supplier.",
+      "grain": "One supplier per supplier ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "supplier_id", "type": "integer", "nullable": false},
+        {"name": "supplier_name", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["supplier_id"],
+      "unique_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "purchase_order",
+      "domain": "suppliers",
+      "description": "Order placed with a supplier for delivery to an Alder House location.",
+      "grain": "One procurement order per order ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "order_id", "type": "text", "nullable": false},
+        {"name": "supplier_id", "type": "integer", "nullable": false},
+        {"name": "destination_id", "type": "integer", "nullable": false},
+        {"name": "ordered_on", "type": "date", "nullable": false},
+        {"name": "currency", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["order_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["supplier_id"], "table": "supplier", "references": ["supplier_id"]},
+        {"columns": ["destination_id"], "table": "location", "references": ["location_id"]}
+      ]
+    },
+    {
+      "name": "purchase_order_line",
+      "domain": "suppliers",
+      "description": "A merchandise line ordered from a supplier.",
+      "grain": "One line per purchase order and line number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "order_id", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "sku", "type": "text", "nullable": false},
+        {"name": "ordered_qty", "type": "integer", "nullable": false},
+        {"name": "line_status", "type": "text", "nullable": false},
+        {"name": "unit_cost", "type": "decimal", "nullable": false, "precision": 14, "scale": 2}
+      ],
+      "primary_key": ["order_id", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["order_id"], "table": "purchase_order", "references": ["order_id"]},
+        {"columns": ["sku"], "table": "product", "references": ["sku"]}
+      ]
+    },
+    {
+      "name": "supplier_shipment_update",
+      "domain": "suppliers",
+      "description": "A partner's shipment quantity update for a purchase order line, expressed in units.",
+      "grain": "One partner message per source and message ID.",
+      "coverage": {"from": "2020-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "message_id", "type": "text", "nullable": false},
+        {"name": "order_id", "type": "text", "nullable": false},
+        {"name": "order_line_no", "type": "integer", "nullable": false},
+        {"name": "update_no", "type": "integer", "nullable": false},
+        {"name": "reported_at", "type": "timestamp", "nullable": false},
+        {"name": "reported_qty", "type": "integer", "nullable": false}
+      ],
+      "primary_key": ["source_id", "message_id"],
+      "unique_keys": [["source_id", "order_id", "order_line_no", "update_no"]],
+      "foreign_keys": [
+        {"columns": ["source_id"], "table": "source_system", "references": ["source_id"]},
+        {"columns": ["order_id", "order_line_no"], "table": "purchase_order_line", "references": ["order_id", "line_no"]}
+      ]
+    },
+    {
+      "name": "stock_lot",
+      "domain": "inventory",
+      "description": "Warehouse stock lot for a merchandise item.",
+      "grain": "One lot per warehouse lot ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "lot_id", "type": "text", "nullable": false},
+        {"name": "sku", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["lot_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["sku"], "table": "product", "references": ["sku"]}
+      ]
+    },
+    {
+      "name": "goods_receipt",
+      "domain": "suppliers",
+      "description": "A delivery checked in at the destination.",
+      "grain": "One receiving document per receiving ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "receiving_id", "type": "text", "nullable": false},
+        {"name": "location_id", "type": "integer", "nullable": false},
+        {"name": "received_at", "type": "timestamp", "nullable": false}
+      ],
+      "primary_key": ["receiving_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["location_id"], "table": "location", "references": ["location_id"]}
+      ]
+    },
+    {
+      "name": "goods_receipt_line",
+      "domain": "suppliers",
+      "description": "Units checked in for a purchase order line and stock lot.",
+      "grain": "One line per receiving document and line number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "receiving_id", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "order_id", "type": "text", "nullable": false},
+        {"name": "order_line_no", "type": "integer", "nullable": false},
+        {"name": "lot_id", "type": "text", "nullable": false},
+        {"name": "received_qty", "type": "integer", "nullable": false}
+      ],
+      "primary_key": ["receiving_id", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["receiving_id"], "table": "goods_receipt", "references": ["receiving_id"]},
+        {"columns": ["order_id", "order_line_no"], "table": "purchase_order_line", "references": ["order_id", "line_no"]},
+        {"columns": ["lot_id"], "table": "stock_lot", "references": ["lot_id"]}
+      ]
+    },
+    {
+      "name": "store_sale_receipt",
+      "domain": "sales",
+      "description": "Header from the issuing till, with an account when captured.",
+      "grain": "One receipt per source, store, till, trading day, and receipt number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "store_id", "type": "integer", "nullable": false},
+        {"name": "till_no", "type": "text", "nullable": false},
+        {"name": "trading_date", "type": "date", "nullable": false},
+        {"name": "receipt_no", "type": "text", "nullable": false},
+        {"name": "sold_at", "type": "timestamp", "nullable": false},
+        {"name": "customer_source_id", "type": "text", "nullable": true},
+        {"name": "customer_no", "type": "text", "nullable": true},
+        {"name": "currency", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["source_id", "store_id", "till_no", "trading_date", "receipt_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id"], "table": "source_system", "references": ["source_id"]},
+        {"columns": ["store_id"], "table": "location", "references": ["location_id"]},
+        {"columns": ["customer_source_id", "customer_no"], "table": "customer_account", "references": ["source_id", "customer_no"]}
+      ]
+    },
+    {
+      "name": "store_sale_line",
+      "domain": "sales",
+      "description": "Item line and merchandise amounts recorded by the issuing till.",
+      "grain": "One item line per qualified receipt and line number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "store_id", "type": "integer", "nullable": false},
+        {"name": "till_no", "type": "text", "nullable": false},
+        {"name": "trading_date", "type": "date", "nullable": false},
+        {"name": "receipt_no", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "local_item_code", "type": "text", "nullable": false},
+        {"name": "quantity", "type": "integer", "nullable": false},
+        {"name": "line_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2},
+        {"name": "discount_amount", "type": "decimal", "nullable": true, "precision": 14, "scale": 2}
+      ],
+      "primary_key": ["source_id", "store_id", "till_no", "trading_date", "receipt_no", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "store_id", "till_no", "trading_date", "receipt_no"], "table": "store_sale_receipt", "references": ["source_id", "store_id", "till_no", "trading_date", "receipt_no"]},
+        {"columns": ["source_id", "local_item_code"], "table": "source_item", "references": ["source_id", "local_item_code"]}
+      ]
+    },
+    {
+      "name": "store_receipt_tender",
+      "domain": "finance",
+      "description": "Settlement and change recorded for a receipt tender.",
+      "grain": "One tender per qualified receipt and tender number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "store_id", "type": "integer", "nullable": false},
+        {"name": "till_no", "type": "text", "nullable": false},
+        {"name": "trading_date", "type": "date", "nullable": false},
+        {"name": "receipt_no", "type": "text", "nullable": false},
+        {"name": "tender_no", "type": "integer", "nullable": false},
+        {"name": "tender_type", "type": "text", "nullable": false},
+        {"name": "settled_at", "type": "timestamp", "nullable": false},
+        {"name": "settled_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2},
+        {"name": "change_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2}
+      ],
+      "primary_key": ["source_id", "store_id", "till_no", "trading_date", "receipt_no", "tender_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "store_id", "till_no", "trading_date", "receipt_no"], "table": "store_sale_receipt", "references": ["source_id", "store_id", "till_no", "trading_date", "receipt_no"]}
+      ]
+    },
+    {
+      "name": "store_receipt_tax",
+      "domain": "finance",
+      "description": "Tax amount recorded at basket grain.",
+      "grain": "One tax component per qualified receipt and component number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "store_id", "type": "integer", "nullable": false},
+        {"name": "till_no", "type": "text", "nullable": false},
+        {"name": "trading_date", "type": "date", "nullable": false},
+        {"name": "receipt_no", "type": "text", "nullable": false},
+        {"name": "tax_no", "type": "integer", "nullable": false},
+        {"name": "tax_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2}
+      ],
+      "primary_key": ["source_id", "store_id", "till_no", "trading_date", "receipt_no", "tax_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "store_id", "till_no", "trading_date", "receipt_no"], "table": "store_sale_receipt", "references": ["source_id", "store_id", "till_no", "trading_date", "receipt_no"]}
+      ]
+    },
+    {
+      "name": "web_order",
+      "domain": "sales",
+      "description": "Customer order placed in the web shop.",
+      "grain": "One web order per warehouse web order ID.",
+      "coverage": {"from": "2011-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "web_order_id", "type": "text", "nullable": false},
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "placed_at", "type": "timestamp", "nullable": false},
+        {"name": "customer_source_id", "type": "text", "nullable": true},
+        {"name": "customer_no", "type": "text", "nullable": true},
+        {"name": "currency", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["web_order_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id"], "table": "source_system", "references": ["source_id"]},
+        {"columns": ["customer_source_id", "customer_no"], "table": "customer_account", "references": ["source_id", "customer_no"]}
+      ]
+    },
+    {
+      "name": "web_order_line",
+      "domain": "sales",
+      "description": "An item ordered through the web shop.",
+      "grain": "One line per web order and line number.",
+      "coverage": {"from": "2011-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "web_order_id", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "sku", "type": "text", "nullable": false},
+        {"name": "ordered_qty", "type": "integer", "nullable": false},
+        {"name": "net_merchandise_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2}
+      ],
+      "primary_key": ["web_order_id", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["web_order_id"], "table": "web_order", "references": ["web_order_id"]},
+        {"columns": ["sku"], "table": "product", "references": ["sku"]}
+      ]
+    },
+    {
+      "name": "outbound_shipment",
+      "domain": "fulfillment",
+      "description": "A dispatch from a fulfillment location.",
+      "grain": "One web shipment per shipment ID.",
+      "coverage": {"from": "2011-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "shipment_id", "type": "text", "nullable": false},
+        {"name": "ship_from_location_id", "type": "integer", "nullable": false},
+        {"name": "shipped_at", "type": "timestamp", "nullable": false}
+      ],
+      "primary_key": ["shipment_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["ship_from_location_id"], "table": "location", "references": ["location_id"]}
+      ]
+    },
+    {
+      "name": "outbound_shipment_line",
+      "domain": "fulfillment",
+      "description": "Quantity dispatched against a web order line.",
+      "grain": "One allocation per shipment and line number.",
+      "coverage": {"from": "2011-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "shipment_id", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "web_order_id", "type": "text", "nullable": false},
+        {"name": "order_line_no", "type": "integer", "nullable": false},
+        {"name": "shipped_qty", "type": "integer", "nullable": false}
+      ],
+      "primary_key": ["shipment_id", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["shipment_id"], "table": "outbound_shipment", "references": ["shipment_id"]},
+        {"columns": ["web_order_id", "order_line_no"], "table": "web_order_line", "references": ["web_order_id", "line_no"]}
+      ]
+    },
+    {
+      "name": "return_header",
+      "domain": "sales",
+      "description": "A customer return recorded by a selling system.",
+      "grain": "One return per warehouse return ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "return_id", "type": "text", "nullable": false},
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "location_id", "type": "integer", "nullable": false},
+        {"name": "returned_at", "type": "timestamp", "nullable": false}
+      ],
+      "primary_key": ["return_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id"], "table": "source_system", "references": ["source_id"]},
+        {"columns": ["location_id"], "table": "location", "references": ["location_id"]}
+      ]
+    },
+    {
+      "name": "return_line",
+      "domain": "sales",
+      "description": "A returned quantity linked to its original item line.",
+      "grain": "One item line per return and line number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "return_id", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "returned_qty", "type": "integer", "nullable": false},
+        {"name": "sale_source_id", "type": "text", "nullable": true},
+        {"name": "sale_store_id", "type": "integer", "nullable": true},
+        {"name": "sale_till_no", "type": "text", "nullable": true},
+        {"name": "sale_trading_date", "type": "date", "nullable": true},
+        {"name": "sale_receipt_no", "type": "text", "nullable": true},
+        {"name": "sale_line_no", "type": "integer", "nullable": true},
+        {"name": "web_order_id", "type": "text", "nullable": true},
+        {"name": "web_order_line_no", "type": "integer", "nullable": true}
+      ],
+      "primary_key": ["return_id", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["return_id"], "table": "return_header", "references": ["return_id"]},
+        {"columns": ["sale_source_id", "sale_store_id", "sale_till_no", "sale_trading_date", "sale_receipt_no", "sale_line_no"], "table": "store_sale_line", "references": ["source_id", "store_id", "till_no", "trading_date", "receipt_no", "line_no"]},
+        {"columns": ["web_order_id", "web_order_line_no"], "table": "web_order_line", "references": ["web_order_id", "line_no"]}
+      ]
+    },
+    {
+      "name": "stock_movement",
+      "domain": "inventory",
+      "description": "A signed movement of a stock lot at a physical location.",
+      "grain": "One lot movement per movement ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "movement_id", "type": "text", "nullable": false},
+        {"name": "location_id", "type": "integer", "nullable": false},
+        {"name": "lot_id", "type": "text", "nullable": false},
+        {"name": "occurred_at", "type": "timestamp", "nullable": false},
+        {"name": "quantity_delta", "type": "integer", "nullable": false},
+        {"name": "receiving_id", "type": "text", "nullable": true},
+        {"name": "receiving_line_no", "type": "integer", "nullable": true},
+        {"name": "sale_source_id", "type": "text", "nullable": true},
+        {"name": "sale_store_id", "type": "integer", "nullable": true},
+        {"name": "sale_till_no", "type": "text", "nullable": true},
+        {"name": "sale_trading_date", "type": "date", "nullable": true},
+        {"name": "sale_receipt_no", "type": "text", "nullable": true},
+        {"name": "sale_line_no", "type": "integer", "nullable": true},
+        {"name": "return_id", "type": "text", "nullable": true},
+        {"name": "return_line_no", "type": "integer", "nullable": true}
+      ],
+      "primary_key": ["movement_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["location_id"], "table": "location", "references": ["location_id"]},
+        {"columns": ["lot_id"], "table": "stock_lot", "references": ["lot_id"]},
+        {"columns": ["receiving_id", "receiving_line_no"], "table": "goods_receipt_line", "references": ["receiving_id", "line_no"]},
+        {"columns": ["sale_source_id", "sale_store_id", "sale_till_no", "sale_trading_date", "sale_receipt_no", "sale_line_no"], "table": "store_sale_line", "references": ["source_id", "store_id", "till_no", "trading_date", "receipt_no", "line_no"]},
+        {"columns": ["return_id", "return_line_no"], "table": "return_line", "references": ["return_id", "line_no"]}
+      ]
+    },
+    {
+      "name": "store_inventory_daily",
+      "domain": "inventory",
+      "description": "Observed on-hand stock at the local trading day's close.",
+      "grain": "One closing observation per store, SKU, and local trading date.",
+      "coverage": {"from": "2009-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "store_id", "type": "integer", "nullable": false},
+        {"name": "sku", "type": "text", "nullable": false},
+        {"name": "trading_date", "type": "date", "nullable": false},
+        {"name": "on_hand_qty", "type": "integer", "nullable": false}
+      ],
+      "primary_key": ["store_id", "sku", "trading_date"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["store_id"], "table": "location", "references": ["location_id"]},
+        {"columns": ["sku"], "table": "product", "references": ["sku"]}
+      ]
+    },
+    {
+      "name": "store_inventory_monthly",
+      "domain": "inventory",
+      "description": "On-hand stock recorded by the month-end count process.",
+      "grain": "One observation per store, SKU, and count date.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "store_id", "type": "integer", "nullable": false},
+        {"name": "sku", "type": "text", "nullable": false},
+        {"name": "count_date", "type": "date", "nullable": false},
+        {"name": "counted_qty", "type": "integer", "nullable": false}
+      ],
+      "primary_key": ["store_id", "sku", "count_date"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["store_id"], "table": "location", "references": ["location_id"]},
+        {"columns": ["sku"], "table": "product", "references": ["sku"]}
+      ]
+    },
+    {
+      "name": "refund",
+      "domain": "finance",
+      "description": "Amount refunded for a return.",
+      "grain": "One refund payment per refund ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "refund_id", "type": "text", "nullable": false},
+        {"name": "return_id", "type": "text", "nullable": false},
+        {"name": "refunded_at", "type": "timestamp", "nullable": false},
+        {"name": "refund_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2},
+        {"name": "currency", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["refund_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["return_id"], "table": "return_header", "references": ["return_id"]}
+      ]
+    },
+    {
+      "name": "accounting_period",
+      "domain": "finance",
+      "description": "Finance reporting period and its close instant.",
+      "grain": "One period per accounting period ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "period_id", "type": "text", "nullable": false},
+        {"name": "starts_on", "type": "date", "nullable": false},
+        {"name": "ends_before", "type": "date", "nullable": false},
+        {"name": "closed_at", "type": "timestamp", "nullable": true}
+      ],
+      "primary_key": ["period_id"],
+      "unique_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "ledger_entry",
+      "domain": "finance",
+      "description": "Journal transaction with its posting date and period.",
+      "grain": "One journal transaction per entry ID.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "entry_id", "type": "text", "nullable": false},
+        {"name": "period_id", "type": "text", "nullable": false},
+        {"name": "posting_date", "type": "date", "nullable": false},
+        {"name": "posted_at", "type": "timestamp", "nullable": false},
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "currency", "type": "text", "nullable": false},
+        {"name": "refund_id", "type": "text", "nullable": true},
+        {"name": "sale_source_id", "type": "text", "nullable": true},
+        {"name": "sale_store_id", "type": "integer", "nullable": true},
+        {"name": "sale_till_no", "type": "text", "nullable": true},
+        {"name": "sale_trading_date", "type": "date", "nullable": true},
+        {"name": "sale_receipt_no", "type": "text", "nullable": true}
+      ],
+      "primary_key": ["entry_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["period_id"], "table": "accounting_period", "references": ["period_id"]},
+        {"columns": ["source_id"], "table": "source_system", "references": ["source_id"]},
+        {"columns": ["refund_id"], "table": "refund", "references": ["refund_id"]},
+        {"columns": ["sale_source_id", "sale_store_id", "sale_till_no", "sale_trading_date", "sale_receipt_no"], "table": "store_sale_receipt", "references": ["source_id", "store_id", "till_no", "trading_date", "receipt_no"]}
+      ]
+    },
+    {
+      "name": "ledger_line",
+      "domain": "finance",
+      "description": "Debit or credit for an account in a journal transaction.",
+      "grain": "One posting line per entry and line number.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "entry_id", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "account_code", "type": "text", "nullable": false},
+        {"name": "debit_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2},
+        {"name": "credit_amount", "type": "decimal", "nullable": false, "precision": 14, "scale": 2}
+      ],
+      "primary_key": ["entry_id", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["entry_id"], "table": "ledger_entry", "references": ["entry_id"]}
+      ]
+    },
+    {
+      "name": "supplier_shipment_update_arrival",
+      "domain": "suppliers",
+      "description": "Receipt of a supplier message by a warehouse intake process.",
+      "grain": "One intake arrival per source and arrival ID.",
+      "coverage": {"from": "2020-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "arrival_id", "type": "text", "nullable": false},
+        {"name": "message_id", "type": "text", "nullable": false},
+        {"name": "arrived_at", "type": "timestamp", "nullable": false}
+      ],
+      "primary_key": ["source_id", "arrival_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "message_id"], "table": "supplier_shipment_update", "references": ["source_id", "message_id"]}
+      ]
+    },
+    {
+      "name": "source_item_import",
+      "domain": "products",
+      "description": "Item identity and warehouse SKU, when recorded, at the time of a source import.",
+      "grain": "One observation per source item and import timestamp.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "local_item_code", "type": "text", "nullable": false},
+        {"name": "imported_at", "type": "timestamp", "nullable": false},
+        {"name": "sku", "type": "text", "nullable": true}
+      ],
+      "primary_key": ["source_id", "local_item_code", "imported_at"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "local_item_code"], "table": "source_item", "references": ["source_id", "local_item_code"]},
+        {"columns": ["sku"], "table": "product", "references": ["sku"]}
+      ]
+    },
+    {
+      "name": "store_sale_line_promotion",
+      "domain": "sales",
+      "description": "Original promotion code carried by a till item line.",
+      "grain": "One promotion field from a qualified sale line.",
+      "coverage": {"from": "2002-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "source_id", "type": "text", "nullable": false},
+        {"name": "store_id", "type": "integer", "nullable": false},
+        {"name": "till_no", "type": "text", "nullable": false},
+        {"name": "trading_date", "type": "date", "nullable": false},
+        {"name": "receipt_no", "type": "text", "nullable": false},
+        {"name": "line_no", "type": "integer", "nullable": false},
+        {"name": "promotion_code", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["source_id", "store_id", "till_no", "trading_date", "receipt_no", "line_no"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["source_id", "store_id", "till_no", "trading_date", "receipt_no", "line_no"], "table": "store_sale_line", "references": ["source_id", "store_id", "till_no", "trading_date", "receipt_no", "line_no"]}
+      ]
+    },
+    {
+      "name": "web_order_reservation",
+      "domain": "fulfillment",
+      "description": "Units of a web order line held at a store for customer collection.",
+      "grain": "One allocation reservation per reservation ID.",
+      "coverage": {"from": "2020-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "reservation_id", "type": "text", "nullable": false},
+        {"name": "web_order_id", "type": "text", "nullable": false},
+        {"name": "order_line_no", "type": "integer", "nullable": false},
+        {"name": "location_id", "type": "integer", "nullable": false},
+        {"name": "reserved_at", "type": "timestamp", "nullable": false},
+        {"name": "reserved_qty", "type": "integer", "nullable": false}
+      ],
+      "primary_key": ["reservation_id"],
+      "unique_keys": [],
+      "foreign_keys": [
+        {"columns": ["web_order_id", "order_line_no"], "table": "web_order_line", "references": ["web_order_id", "line_no"]},
+        {"columns": ["location_id"], "table": "location", "references": ["location_id"]}
+      ]
+    },
+    {
+      "name": "web_order_pickup",
+      "domain": "fulfillment",
+      "description": "Customer collection of reserved units from a stock lot at the reservation location.",
+      "grain": "One stock issue at pickup per pickup ID.",
+      "coverage": {"from": "2020-01-01", "through": "2025-12-31"},
+      "columns": [
+        {"name": "pickup_id", "type": "text", "nullable": false},
+        {"name": "reservation_id", "type": "text", "nullable": false},
+        {"name": "picked_up_at", "type": "timestamp", "nullable": false},
+        {"name": "picked_up_qty", "type": "integer", "nullable": false},
+        {"name": "stock_movement_id", "type": "text", "nullable": false}
+      ],
+      "primary_key": ["pickup_id"],
+      "unique_keys": [["stock_movement_id"]],
+      "foreign_keys": [
+        {"columns": ["reservation_id"], "table": "web_order_reservation", "references": ["reservation_id"]},
+        {"columns": ["stock_movement_id"], "table": "stock_movement", "references": ["movement_id"]}
+      ]
+    }
+]}

@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 
 VERSION = "1.0.0"
+SUPPORTED_VERSIONS = (VERSION, "1.1.0")
 KEY_TYPES = {"text", "integer", "date", "timestamp"}
 TYPES = KEY_TYPES | {"boolean", "decimal"}
 DOMAINS = {"sales", "customers", "products", "suppliers", "inventory", "fulfillment", "finance", "reference"}
@@ -173,7 +174,7 @@ def _validate_table(table):
 def validate_catalog(catalog):
     """Check catalog declarations and return table definitions indexed by name."""
     _fields(catalog, "catalog_version tables", "catalog")
-    _require(catalog["catalog_version"] == VERSION, f"unsupported catalog version {catalog['catalog_version']!r}")
+    _require(catalog["catalog_version"] in SUPPORTED_VERSIONS, f"unsupported catalog version {catalog['catalog_version']!r}")
     _require(isinstance(catalog["tables"], list) and bool(catalog["tables"]), "catalog has no tables")
     tables = {}
     for table in catalog["tables"]:
@@ -248,9 +249,9 @@ def primary_key(table, row):
     return tuple(row[field] for field in table["primary_key"])
 
 
-def _validate_manifest(manifest, tables):
+def _validate_manifest(manifest, tables, catalog_version):
     _fields(manifest, "catalog_version generator_version profile seed variant coverage tables", "manifest")
-    _require(manifest["catalog_version"] == VERSION, "manifest catalog version mismatch")
+    _require(manifest["catalog_version"] == catalog_version, "manifest catalog version mismatch")
     _require(_valid_text(manifest["generator_version"]) and manifest["generator_version"].strip(), "missing generator version")
     _require(manifest["profile"] in ("small", "full"), "unknown manifest profile")
     _require(_valid_integer(manifest["seed"]), "invalid manifest seed")
@@ -371,10 +372,11 @@ def _validate_on_disk(root, entries, tables, scratch_dir):
 
 def validate_bundle(catalog_path, manifest_path, *, disk_backed=False, scratch_dir=None):
     """Validate the catalog, files, qualified keys, and declared references."""
-    tables = load_catalog(catalog_path)
+    catalog = _read_json(Path(catalog_path))
+    tables = validate_catalog(catalog)
     manifest_path = Path(manifest_path)
     manifest = _read_json(manifest_path)
-    _validate_manifest(manifest, tables)
+    _validate_manifest(manifest, tables, catalog["catalog_version"])
     if disk_backed:
         _validate_on_disk(manifest_path.parent, manifest["tables"], tables, scratch_dir)
     else:
