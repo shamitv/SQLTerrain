@@ -7,7 +7,7 @@ from functools import lru_cache
 from itertools import groupby
 from zoneinfo import ZoneInfo
 
-from .verify_reference import RECEIPT, amount, columns, grouped, require
+from .verify_reference import RECEIPT, SALE_REFERENCE, amount, columns, grouped, require
 
 
 SALE_LINE = (*RECEIPT, "line_no")
@@ -226,6 +226,28 @@ def _verify_nightly(bundle, places, findings):
     return {"monitored_store_items": len(daily), "observed_outages": sum(count == panel_size for count in missing.values())}
 
 
+def _verify_returns(bundle, sources, places, coverage):
+    lines = groupby(bundle.records("return_line"), key=lambda row: row["return_id"])
+    counts = Counter()
+    for header, (return_id, items) in zip(bundle.records("return_header"), lines, strict=True):
+        place = places[header["location_id"]]
+        day = _local_day(header["returned_at"], place["time_zone"])
+        require(header["return_id"] == return_id and coverage["from"] <= day <= coverage["through"]
+                and _active(sources[header["source_id"]], day) and place["opened_on"] <= day
+                and (place["closed_on"] is None or day < place["closed_on"]), f"return outside its source or location {return_id}")
+        for item in items:
+            store_line = columns(item, (*SALE_REFERENCE, "sale_line_no"))
+            web_line = columns(item, ("web_order_id", "web_order_line_no"))
+            from_store = None not in store_line and web_line == (None, None)
+            from_web = None not in web_line and all(field is None for field in store_line)
+            require((from_store or from_web) and item["returned_qty"] > 0, f"return must link to one original line {return_id}")
+            if from_web:
+                require(day >= "2020-01-01", f"web return predates store counter coverage {return_id}")
+            counts["web" if from_web else "store"] += 1
+    require(counts["web"] > 0 and counts["store"] > 0, "both return channels need observed records")
+    return dict(counts)
+
+
 def verify_common_history(bundle):
     coverage = bundle.manifest["coverage"]
     sources = {row["source_id"]: row for row in bundle.records("source_system")}
@@ -241,10 +263,17 @@ def verify_common_history(bundle):
                 f"web order outside source coverage {row['web_order_id']}")
         web_orders += 1
     periods = {row["period_id"]: row for row in bundle.records("accounting_period")}
-    for row in bundle.records("ledger_entry"):
+    postings = groupby(bundle.records("ledger_line"), key=lambda row: row["entry_id"])
+    journals = 0
+    for row, (entry, lines) in zip(bundle.records("ledger_entry"), postings, strict=True):
         period = periods[row["period_id"]]
         day = row["posting_date"]
-        require(coverage["from"] <= day <= coverage["through"] and period["starts_on"] <= day < period["ends_before"]
+        require(row["entry_id"] == entry and coverage["from"] <= day <= coverage["through"] and period["starts_on"] <= day < period["ends_before"]
                 and _active(sources[row["source_id"]], day)
                 and _local_day(row["posted_at"], "America/New_York") == day, f"posting outside its period or source {row['entry_id']}")
-    return findings, {**sales, **stock, "web_orders_checked": web_orders}
+        posting = list(lines)
+        require(amount(posting, "debit_amount") == amount(posting, "credit_amount"), f"unbalanced journal {entry}")
+        journals += 1
+    returns = _verify_returns(bundle, sources, places, coverage)
+    return findings, {**sales, **stock, "web_orders_checked": web_orders, "balanced_journals_checked": journals,
+                      "return_lines_by_channel": returns}

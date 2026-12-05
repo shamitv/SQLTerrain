@@ -49,3 +49,5 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 **2026-12-05 · 03.4.** The [history verifier](../../../../tools/verify_history.py) checks exact observed exception keys and independently reconciles shipments, tender, tier, stock, and journal records. Common tables are checked after their hashes match across the variants. Both variants' logical shipment messages are reconciled separately. The replay controls reseal a modified table in disposable copies and pass portable validation before the history audit rejects each change.
 
 **2026-12-05 · 03.4 and 03.5.** Check the manifest horizon independently of source activation. Profile the account collision at receipt grain with both bare-number and source-qualified joins. Both legacy `1.0.0` small manifests and analyst packages match their Phase 02 outputs.
+
+**2026-12-05 · 03.4.** Verify each journal balances and each return line refers to one original channel. Check web returns against the 2020 store-counter start and match the named partial refund to its originating web line and its journal.
