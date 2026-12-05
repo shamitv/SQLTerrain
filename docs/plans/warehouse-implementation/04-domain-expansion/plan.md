@@ -26,3 +26,7 @@ First prepare a table inventory grouped by primary domain and business process. 
 - Run the three wave reconciliations and phase 03 scenario checks for each realization in both profiles. Confirm each pair exposes identical analyst schema and ordinary documentation. Give phase 05 the catalog version, generated records, coverage report, and maintainer evidence showing the cardinalities, competing results, and scope of each finding.
 
 Track the work in the [checklist](./to-do.md) and [status record](./status.md). Follow the [update procedure](../README.md) after each work session.
+
+## Phase 03 handoff
+
+**2026-12-05 · 04.1.** Start from the [38-table history baseline and case register](../../../../contract/v1.1/maintainer/history-handoff.md). Both profile pairs are verified. Preserve the intake and logical message grains, the independent receiving and settlement evidence, and the two possible allocations of the older basket discount as the inventory expands.

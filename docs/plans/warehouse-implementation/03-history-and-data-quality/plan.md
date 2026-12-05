@@ -51,3 +51,5 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 **2026-12-05 · 03.4 and 03.5.** Check the manifest horizon independently of source activation. Profile the account collision at receipt grain with both bare-number and source-qualified joins. Both legacy `1.0.0` small manifests and analyst packages match their Phase 02 outputs.
 
 **2026-12-05 · 03.4.** Verify each journal balances and each return line refers to one original channel. Check web returns against the 2020 store-counter start and match the named partial refund to its originating web line and its journal.
+
+**2026-12-05 · 03.2–03.5.** Both `1.1.0` profile pairs passed portable validation and business reconciliation. The small repeats matched, and the full variants each contain 36,479,511 rows. The [Phase 04 handoff](../../../../contract/v1.1/maintainer/history-handoff.md) records the recipes, verified results, and scenario keys that the expansion must preserve.

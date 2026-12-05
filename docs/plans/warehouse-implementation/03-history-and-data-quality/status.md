@@ -1,10 +1,10 @@
 # Phase 03 status
 
-Implementation state: In progress
+Implementation state: Complete
 
 **Prerequisite.** The v1 catalog identifies sources and grains. Phase 02 delivered both verified profile pairs and their [reference evidence](../../../../contract/v1/maintainer/reference-handoff.md).
 
-**Next action.** Verify the generated histories, registered exceptions, and repeat builds in **03.4** and **03.5**.
+**Next action.** Start **04.1** with the [Phase 03 handoff](../../../../contract/v1.1/maintainer/history-handoff.md).
 
 **Blockers.** No additional blocker is known.
 
@@ -19,3 +19,4 @@ Implementation state: In progress
 - **2026-12-05** — 03.4 and 03.5 compared the small repeats and verified 89,337 store receipts, 171 ordinary tier transitions, the $40.00 partial web refund, and exactly seven registered exceptions. Both controlled replay mutations passed the portable checker and failed the history audit. The default small build also matched the Phase 02 catalog, manifest, and physical dispatch evidence. All 24 unit tests passed. Finish full-volume validation and reconciliation.
 - **2026-12-05** — 03.4 separately checked the release horizon and source windows. Six small-profile receipts for local account number 4817 join to twelve rows by bare number and six by source and number. Both small `1.0.0` variants matched their Phase 02 manifests, ordinary files, and physical dispatch evidence. Finish the full acceptance pair.
 - **2026-12-05** — 03.4 reran the small acceptance checks after adding a full journal-balance audit and original-channel checks on returns. The common rows had 16,300 balanced journals, 702 store return lines, and one web return line. Continue with the full pair after portable validation.
+- **2026-12-05** — 03.2–03.5 accepted the full pair after disk-backed validation and the history verifier. Each full variant contains 36,479,511 rows across 38 tables. The verifier checked 4,331,198 store receipts and 52,945 balanced journals, matched all seven registered exceptions, and recovered 5 versus 3 shipped units. Both small repeats matched, and 24 unit tests passed. The [handoff](../../../../contract/v1.1/maintainer/history-handoff.md) records both profiles and their evidence. Start 04.1.
