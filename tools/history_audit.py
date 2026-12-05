@@ -68,9 +68,11 @@ def _active(source, trading_day):
 
 
 def _verify_sales(bundle, sources, places, findings):
+    coverage = bundle.manifest["coverage"]
     mapping = grouped(bundle.records("product_mapping"), ("source_id", "local_item_code"))
     accounts = {columns(row, ("source_id", "customer_no")): row["opened_on"] for row in bundle.records("customer_account")}
     tiers = grouped(bundle.records("customer_tier_history"), ("source_id", "customer_no"))
+    shared_number = bundle.matching("customer_account_mapping", "customer_no", ("4817",))
     _verify_intervals(mapping, "product mapping")
     _verify_intervals(tiers, "tier", adjacent=True)
     for account, intervals in tiers.items():
@@ -91,6 +93,7 @@ def _verify_sales(bundle, sources, places, findings):
     examples = {}
     late_sales = {}
     gross_cutovers = Counter()
+    identity_counts = Counter()
     count = 0
     for sale, line_group, tender_group, tax_group in zip(
         bundle.records("store_sale_receipt"), _store_receipt_groups(bundle, "store_sale_line"),
@@ -101,12 +104,21 @@ def _verify_sales(bundle, sources, places, findings):
         source, store, till, day, number = key
         require(key == line_group[0] == tender_group[0] == tax_group[0], f"missing receipt lines, tenders, or tax at {key}")
         place = places[store]
-        require(_active(sources[source], day) and place["opened_on"] <= day and (place["closed_on"] is None or day < place["closed_on"])
+        require(coverage["from"] <= day <= coverage["through"] and _active(sources[source], day)
+                and place["opened_on"] <= day and (place["closed_on"] is None or day < place["closed_on"])
                 and _local_day(sale["sold_at"], place["time_zone"]) == day, f"outside source, store, or trading day at {key}")
         if sale["customer_no"] is not None:
             account = columns(sale, ("customer_source_id", "customer_no"))
             require(accounts[account] <= day and len(_effective(tiers[account], sale["sold_at"])) == 1,
                     f"sale does not have exactly one effective tier at {key}")
+            if account[1] == "4817":
+                local_matches = _effective(shared_number, sale["sold_at"])
+                qualified = [row for row in local_matches if row["source_id"] == account[0]]
+                require(len({row["customer_id"] for row in local_matches}) == 2 and len(qualified) == 1,
+                        f"account-number collision does not resolve at source grain at {key}")
+                identity_counts["receipts"] += 1
+                identity_counts["local_number_join_rows"] += len(local_matches)
+                identity_counts["qualified_join_rows"] += len(qualified)
 
         recorded_net = Decimal(0)
         unresolved_amount = False
@@ -151,6 +163,7 @@ def _verify_sales(bundle, sources, places, findings):
             require(tender_net - tax == recorded_net, f"tax-adjusted tender disagrees with source rule at {key}")
 
     require(promo is None, "unmatched promotion receipt group")
+    require(identity_counts == {"receipts": 6, "local_number_join_rows": 12, "qualified_join_rows": 6}, "account collision controls differ")
     require(gross_cutovers.keys() == {"before", "after"}, "missing ordinary cutover evidence")
     require(late_sales == {"1962": None, "2051": None, "2063": "TRV-060", "2096": "APR-040"}, "late item sales do not trace original and later mapping")
     require(examples == {"4172": ("", "5.00"), "4173": ("", "5.00"), "4174": ("", "0.00"),
@@ -172,7 +185,7 @@ def _verify_sales(bundle, sources, places, findings):
             [("2018-03-29T13:00:00.000000Z", None), ("2018-04-02T13:00:00.000000Z", "APR-040")], "raw item import history differs")
     return {"store_receipts_checked": count, "ordinary_tier_transitions": ordinary_transitions, "tier_at_boundary": "Gold",
             "retained_promotion_codes": {f"{code} {discount}": total for (code, discount), total in sorted(controls.items())},
-            "late_item_sales": late_sales}
+            "late_item_sales": late_sales, "account_collision": dict(identity_counts)}
 
 
 def _verify_nightly(bundle, places, findings):
@@ -214,6 +227,7 @@ def _verify_nightly(bundle, places, findings):
 
 
 def verify_common_history(bundle):
+    coverage = bundle.manifest["coverage"]
     sources = {row["source_id"]: row for row in bundle.records("source_system")}
     places = {row["location_id"]: row for row in bundle.records("location")}
     findings = set()
@@ -222,13 +236,15 @@ def verify_common_history(bundle):
 
     web_orders = 0
     for row in bundle.records("web_order"):
-        require(_active(sources[row["source_id"]], _local_day(row["placed_at"], "America/New_York")),
+        day = _local_day(row["placed_at"], "America/New_York")
+        require(coverage["from"] <= day <= coverage["through"] and _active(sources[row["source_id"]], day),
                 f"web order outside source coverage {row['web_order_id']}")
         web_orders += 1
     periods = {row["period_id"]: row for row in bundle.records("accounting_period")}
     for row in bundle.records("ledger_entry"):
         period = periods[row["period_id"]]
         day = row["posting_date"]
-        require(period["starts_on"] <= day < period["ends_before"] and _active(sources[row["source_id"]], day)
+        require(coverage["from"] <= day <= coverage["through"] and period["starts_on"] <= day < period["ends_before"]
+                and _active(sources[row["source_id"]], day)
                 and _local_day(row["posted_at"], "America/New_York") == day, f"posting outside its period or source {row['entry_id']}")
     return findings, {**sales, **stock, "web_orders_checked": web_orders}
