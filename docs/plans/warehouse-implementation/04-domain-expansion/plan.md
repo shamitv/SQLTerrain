@@ -36,3 +36,5 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 **2026-12-05 · 04.1.** The [expansion inventory](../../../../contract/v1.2/maintainer/inventory.md) describes 200 business relations across the seven domains and one common source directory. The additive `1.2.0` catalog preserves all 38 historical table definitions. Each acceptance bundle regenerates the baseline from seed before adding its expanded records.
 
 **2026-12-05 · 04.2.** The merchandise and supply wave draws ordinary cases from four retail eras. Indexed reads of the staged history connect selected till items to their real lots, receiving, and order lines. The August split-order witness uses its independently signed receipts and invoice matches.
+
+**2026-12-05 · 04.3.** Selling and account records retain qualified receipt and customer keys and the sale-time product and price. The regional sales files and stream have different physical grains and overlapping coverage. Independent tenders and taxes supply the reconciliation.
