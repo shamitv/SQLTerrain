@@ -51,6 +51,23 @@ class RowSpool:
         self.database.executemany(self.inserts[name], self.pending[name])
         self.pending[name].clear()
 
+    def records(self, name, prefix=(), *, start=None, through=None, limit=None):
+        """Read an indexed prefix of staged records in logical primary-key order."""
+        self.flush(name)
+        terms = [f"k{index} = ?" for index in range(len(prefix))]
+        bindings = list(prefix)
+        for operator, boundary in ((">=", start), ("<=", through)):
+            if boundary is not None:
+                terms.append(f"k{len(prefix)} {operator} ?")
+                bindings.append(boundary)
+        where = " WHERE " + " AND ".join(terms) if terms else ""
+        query = f'SELECT payload FROM "{name}"{where} ORDER BY {self.orders[name]}'
+        if limit is not None:
+            query += " LIMIT ?"
+            bindings.append(limit)
+        for (raw,) in self.database.execute(query, bindings):
+            yield json.loads(raw)
+
     def write_table(self, directory, name):
         self.flush(name)
         relative_path = f"tables/{name}.jsonl"
