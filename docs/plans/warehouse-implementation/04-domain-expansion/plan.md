@@ -44,3 +44,5 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 **2026-12-05 · 04.2–04.6.** The [expansion verifier](../../../../tools/verify_expansion.py) derives population counts from the manifests and reads the added tables for era and business checks. It compares the issuing receipt-line keys across the file and stream, recalculates tenders and taxes, verifies shipments and refunds, and runs the inherited history checks. When the accepted Phase 03 manifests are available, compare the freshly generated tables by digest and verify the two added source rows independently.
 
 **2026-12-05 · 04.6.** Match selected evidence through exact canonical key prefixes at a field boundary. The regenerated small verification report is unchanged. Fresh invocations of the legacy catalog versions reproduced their accepted small manifests and analyst materials.
+
+**2026-12-05 · 04.6.** Check the catalog's parent-first load order as part of the coverage report. Reconcile historical journal account codes to the expanded chart by business key while preserving the historical journal schema.

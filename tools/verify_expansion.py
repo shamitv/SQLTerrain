@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter, defaultdict
 from decimal import Decimal
+from graphlib import TopologicalSorter
 import json
 from pathlib import Path
 import sys
@@ -82,6 +83,8 @@ def _coverage(bundle, catalog, previous, processes):
     require(set(bundle.tables) == catalog.keys(), "manifest and catalog table sets differ")
     expected_fields = {table["name"]: table for table in previous["tables"]}
     require(all(catalog[name] == table for name, table in expected_fields.items()), "a historical table definition changed")
+    dependencies = {name: {relation["table"] for relation in table["foreign_keys"]} for name, table in catalog.items()}
+    load_order = list(TopologicalSorter(dependencies).static_order())
     added = {}
     process_counts = Counter()
     for name, process in processes.items():
@@ -97,7 +100,9 @@ def _coverage(bundle, catalog, previous, processes):
         added[name] = rows
         process_counts[process] += len(rows)
     return added, {"populated_business_tables": sum(counts.values()), "business_tables_by_domain": dict(sorted(counts.items())),
-                   "reference_tables": len(catalog) - len(business), "expansion_rows_by_process": dict(sorted(process_counts.items()))}
+                   "reference_tables": len(catalog) - len(business), "expansion_rows_by_process": dict(sorted(process_counts.items())),
+                   "parent_first_table_count": len(load_order),
+                   "declared_foreign_keys": sum(len(table["foreign_keys"]) for table in catalog.values())}
 
 
 def _supply(bundle, rows):
@@ -302,9 +307,12 @@ def _fulfillment(bundle, rows):
         require(statement["batch_id"] == clearing["batch_id"]
                 and amount(tender_items[(clearing["batch_id"],)], "cleared_amount") == Decimal(statement["cleared_amount"])
                 and clearing["variance"] == "0.00", "tender clearing differs from the statement")
+    account_codes = {row["account_code"] for row in bundle.records("ledger_line")}
+    require(account_codes == {row["account_code"] for row in rows["ledger_account"]},
+            "existing journal account codes do not resolve uniquely to the expanded chart")
     return {"allocations_checked": len(allocations), "raw_join_revenue": _money(naive), "order_line_revenue": _money(revenue),
             "refund_amount": old["reconciled_amount"], "refund_period": "2016-06",
-            "tender_batches_reconciled": len(tender_items)}
+            "tender_batches_reconciled": len(tender_items), "ledger_account_codes_matched": len(account_codes)}
 
 
 def _check_protected_evidence(rows, history):

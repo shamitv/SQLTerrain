@@ -247,6 +247,8 @@ def inventory_markdown(legacy, catalog, processes):
         if not related:
             related = ", ".join(sorted(other["name"] for other in catalog["tables"] if any(
                 fk["table"] == name for fk in other["foreign_keys"])))
+        if name == "ledger_account":
+            related = "ledger_line by account code"
         witness = "Phase 3 baseline" if name in base else f"{processes[name]} cohort, seed 2002"
         volume = "Profile recipe" if name in base else "Regional feed coverage" if processes[name] == "regional sales reporting" else "Eligible distinct cohort keys"
         lines.append(f"| {table['domain']} | `{name}` | {table['description']} {witness}. | "
