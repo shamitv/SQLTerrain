@@ -4,7 +4,7 @@ import unittest
 
 from tools.expansion_schema import ROOT, TARGET, catalog_text, catalogs
 from tools.reference_bundle import RowSpool
-from tools.verify_expansion import _check_protected_evidence, _migration
+from tools.verify_expansion import KeyPrefixes, _check_protected_evidence, _migration
 from tools.verify_reference import LOST, RECEIPT
 from tools.warehouse_contract import load_catalog, render_row
 
@@ -69,6 +69,12 @@ class WarehouseExpansionTest(unittest.TestCase):
         bundle.tables["store_receipt_tender"][1]["change_amount"] = "3.00"
         with self.assertRaisesRegex(ValueError, "independently settled receipt"):
             _migration(bundle, tables)
+
+    def test_evidence_prefix_requires_a_field_boundary(self):
+        prefixes = KeyPrefixes(("store_id",), ((3,), (1000,)))
+        self.assertTrue(prefixes.search(b'{"store_id":3,"receipt_no":"A"}\n'))
+        self.assertTrue(prefixes.search(b'{"store_id":1000}\n'))
+        self.assertFalse(prefixes.search(b'{"store_id":3000,"receipt_no":"A"}\n'))
 
     def test_migration_rejects_a_duplicate_issuing_line_with_a_new_load_key(self):
         bundle, tables = migration_fixture()

@@ -1,11 +1,10 @@
 """Verify the expanded coverage and business joins in the published 1.2 bundles."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from decimal import Decimal
 import json
 from pathlib import Path
-import re
 import sys
 
 from .expansion_rows import RECEIPT_KEY, SALE_LINE_KEY, key
@@ -23,14 +22,20 @@ SPLIT_WEB = "WB-210402-01"
 SINGLE_WEB = "WB-210402-02"
 
 
-def _pattern(fields, values):
-    choices = [re.escape(render_row(dict(zip(fields, value, strict=True)))[:-2]) for value in sorted(set(values))]
-    require(choices, f"expected evidence keys for {fields}")
-    return re.compile(b"^(?:" + b"|".join(choices) + b")(?=[,}])")
+class KeyPrefixes:
+    def __init__(self, fields, values):
+        self.by_size = defaultdict(set)
+        for value in values:
+            prefix = render_row(dict(zip(fields, value, strict=True)))[:-2]
+            self.by_size[len(prefix)].add(prefix)
+        require(self.by_size, f"expected evidence keys for {fields}")
+
+    def search(self, raw):
+        return any(raw[size:size + 1] in (b",", b"}") and raw[:size] in keys for size, keys in self.by_size.items())
 
 
 def _lookup(bundle, name, fields, values):
-    return list(bundle.records(name, _pattern(fields, values)))
+    return list(bundle.records(name, KeyPrefixes(fields, values)))
 
 
 def _index(rows, fields):
@@ -160,7 +165,7 @@ def _migration(bundle, rows):
             "the parallel feeds disagree on a qualified sale line")
     union = {**batch, **stream}
     scope = (REGIONAL_ISSUER, REGIONAL_STORE, "03")
-    candidates = bundle.records("store_sale_line", _pattern(RECEIPT_KEY[:3], (scope,)))
+    candidates = bundle.records("store_sale_line", KeyPrefixes(RECEIPT_KEY[:3], (scope,)))
     original = {key(row, SALE_LINE_KEY): row for row in candidates if MIGRATION_FROM <= row["trading_date"] <= MIGRATION_THROUGH}
     require(union.keys() == original.keys(), "the deduplicated regional feeds do not cover the original period")
     require(batch.keys() == {k for k in original if k[3] <= BATCH_THROUGH}
