@@ -11,13 +11,16 @@ from .reference_bundle import publish
 from .reference_examples import emit_reports, ordinary_partner_dispatches, reserved_dispatches
 from .reference_population import RetailHistory
 from .history_examples import emit_history_examples
+from .expansion import emit_expansion
 
 
 V1 = Path(__file__).resolve().parents[1] / "contract/v1"
 V1_1 = V1.with_name("v1.1")
-CATALOGS = {"1.0.0": V1, "1.1.0": V1_1}
+V1_2 = V1.with_name("v1.2")
+CATALOGS = {"1.0.0": V1, "1.1.0": V1_1, "1.2.0": V1_2}
 GENERATOR_VERSION = "phase02-1.0.0"
 HISTORY_GENERATOR_VERSION = "phase03-1.1.0"
+EXPANSION_GENERATOR_VERSION = "phase04-1.2.0"
 
 
 def read_json(path):
@@ -28,7 +31,8 @@ def generate(output, profile, seed=None, variant=None, catalog_version="1.0.0", 
     recipe = read_json(V1 / "maintainer/profiles.json")
     if catalog_version not in CATALOGS:
         raise ValueError(f"unsupported catalog version {catalog_version!r}")
-    historical = catalog_version == "1.1.0"
+    historical = catalog_version != "1.0.0"
+    expanded = catalog_version == "1.2.0"
     if profile not in recipe["profiles"]:
         raise ValueError(f"unknown profile {profile!r}")
     if seed is None:
@@ -54,9 +58,12 @@ def generate(output, profile, seed=None, variant=None, catalog_version="1.0.0", 
         if historical:
             emit_history_examples(spool.add, dispatches)
         RetailHistory(spool, recipe, profile, seed, shared, historical=historical).populate(progress)
+        if expanded:
+            emit_expansion(spool, profile, progress)
         return dispatches
 
-    generator_version = HISTORY_GENERATOR_VERSION if historical else GENERATOR_VERSION
+    generator_version = {"1.0.0": GENERATOR_VERSION, "1.1.0": HISTORY_GENERATOR_VERSION,
+                         "1.2.0": EXPANSION_GENERATOR_VERSION}[catalog_version]
     build = {"catalog_version": catalog_version, "generator_version": generator_version, "profile": profile,
              "seed": seed, "variant": variant, "coverage": recipe["coverage"]}
     return publish(output, CATALOGS[catalog_version] / "analyst", build, populate, progress=progress)

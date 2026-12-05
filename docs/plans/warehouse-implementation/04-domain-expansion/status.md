@@ -4,7 +4,7 @@ Implementation state: In progress
 
 **Prerequisite.** Phase 03 delivered both verified history pairs, the `1.1.0` catalog, and the [scenario register and evidence](../../../../contract/v1.1/maintainer/history-handoff.md).
 
-**Next action.** Generate the merchandise and supply wave in **04.2**.
+**Next action.** Reconcile the emitted waves and verify both profile pairs in **04.2–04.6**.
 
 **Blockers.** No additional blocker is known.
 
@@ -17,3 +17,4 @@ Implementation state: In progress
 - **2026-12-05** — 04.1 defined 163 additions to the 37 historical business tables and retained the shared source directory. The `1.2.0` catalog and [inventory](../../../../contract/v1.2/maintainer/inventory.md) define the table grains and preserve the 38 historical definitions. Generate the waves next.
 - **2026-12-05** — 04.2 implemented merchandise, supplier, and stock management relationships using indexed access to staged base rows. The small smoke build emitted the split invoice and both receipt matches. Verify the receipts and stock corrections on the accepted bundles.
 - **2026-12-05** — 04.3 emitted ordinary price and customer links and two regional extracts. The small smoke build found 11 file-only lines, an 11-line intersection, and nine stream-only lines by issuing receipt key. Reconcile both profiles against tender and tax records next.
+- **2026-12-05** — 04.4 and 04.5 wired both profiles into the `1.2.0` build. The smoke pair populated all 201 relations, including the shared source directory. Fresh final small, small-repeat, and full builds are underway. Reconcile the emitted records and check analyst package equality.

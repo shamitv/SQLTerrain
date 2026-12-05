@@ -38,3 +38,5 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 **2026-12-05 · 04.2.** The merchandise and supply wave draws ordinary cases from four retail eras. Indexed reads of the staged history connect selected till items to their real lots, receiving, and order lines. The August split-order witness uses its independently signed receipts and invoice matches.
 
 **2026-12-05 · 04.3.** Selling and account records retain qualified receipt and customer keys and the sale-time product and price. The regional sales files and stream have different physical grains and overlapping coverage. Independent tenders and taxes supply the reconciliation.
+
+**2026-12-05 · 04.4 and 04.5.** The final wave emits allocation, package, collection, return, payable, and settlement relationships. The [build guide](../../../../contract/v1.2/maintainer/expansion-build.md) gives the fresh-output commands. Use the existing canonical spool and portable checks for the entire expanded bundle.
