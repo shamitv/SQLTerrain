@@ -15,3 +15,7 @@ Give an analyst the same warehouse in a SQLite file or a PostgreSQL database. Fo
 Load both realizations of each profile on both engines, yielding eight loads. Save each load’s manifest, engine version, row parity report, and analyst-visible metadata inventory. Interrupt a load mid-table, retry it, and verify the results contain each expected row once. Exercise a corrupt input file and confirm the loader identifies it. Hand phase 06 the eight verified databases, ordinary documentation, load commands, and type mappings, with the metadata comparison and verification records in the maintainer handoff.
 
 Track [work items](./to-do.md) and [status](./status.md) using the [after-work update procedure](../README.md).
+
+## Phase 04 handoff
+
+**2026-12-05 · 05.1.** Consume the four accepted `1.2.0` [portable bundles](../../../../contract/v1.2/maintainer/expansion-handoff.md). Each contains 201 relations, including the shared source directory, with a parent-first order across 269 foreign keys. The manifests, ordinary analyst package, and separate maintainer evidence are available for the eight planned loads.

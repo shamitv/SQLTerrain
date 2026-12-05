@@ -10,4 +10,6 @@ The [v1 logical catalog](contract/v1/analyst/catalog.json) and [portable record 
 
 The [historical build guide](contract/v1.1/maintainer/history-build.md) reproduces both profiles with the extended `1.1.0` catalog, including intake arrivals, legacy promotion fields, and store collection records.
 
+The [expanded build guide](contract/v1.2/maintainer/expansion-build.md) reproduces both variants of the `1.2.0` warehouse, with 200 populated business tables across the seven retail domains.
+
 Read the [warehouse design brief](docs/warehouse-design.md) for the retailer’s timeline and the worked discount example. Contributors can follow the [six-phase implementation plan](docs/plans/warehouse-implementation/README.md) and the [repository instructions](AGENTS.md) for designing discovery cases and keeping phase records current.

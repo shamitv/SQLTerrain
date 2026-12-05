@@ -46,3 +46,5 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 **2026-12-05 · 04.6.** Match selected evidence through exact canonical key prefixes at a field boundary. The regenerated small verification report is unchanged. Fresh invocations of the legacy catalog versions reproduced their accepted small manifests and analyst materials.
 
 **2026-12-05 · 04.6.** Check the catalog's parent-first load order as part of the coverage report. Reconcile historical journal account codes to the expanded chart by business key while preserving the historical journal schema.
+
+**2026-12-05 · 04.2–04.6.** Both profile pairs passed portable validation and all wave and historical reconciliations. Each full variant has 200 populated business tables and 36,506,316 rows. The [Phase 05 handoff](../../../../contract/v1.2/maintainer/expansion-handoff.md) records the accepted bundle paths, coverage, witness scope, and reconciliation evidence.

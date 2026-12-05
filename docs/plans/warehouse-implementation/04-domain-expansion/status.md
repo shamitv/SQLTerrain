@@ -1,10 +1,10 @@
 # Phase 04 status
 
-Implementation state: In progress
+Implementation state: Complete
 
 **Prerequisite.** Phase 03 delivered both verified history pairs, the `1.1.0` catalog, and the [scenario register and evidence](../../../../contract/v1.1/maintainer/history-handoff.md).
 
-**Next action.** Reconcile the emitted waves and verify both profile pairs in **04.2–04.6**.
+**Next action.** Start **05.1** with the [accepted portable catalog and bundles](../../../../contract/v1.2/maintainer/expansion-handoff.md).
 
 **Blockers.** No additional blocker is known.
 
@@ -21,3 +21,4 @@ Implementation state: In progress
 - **2026-12-05** — 04.2–04.6 passed the final small pair and same-seed repeats. Both runs contain 1,212,456 rows. The audit checked 32 invoice lines and 32 priced lines, reconciled $3,540.00 of regional sales with $1,127.00 of duplicate reporting exposure, reproduced $300.00 versus $150.00 at shipment and order-line grains, and retained the 5-versus-3 result. All 29 tests passed. Finish the full runs and hand off to Phase 05.
 - **2026-12-05** — 04.6 reran the small report with exact key matching at field boundaries and obtained identical bytes. Added a regression check for numeric keys. Fresh `1.0.0` and `1.1.0` small invocations matched their earlier accepted manifests and packages. All 30 tests passed. The full pair continues through the new build.
 - **2026-12-05** — 04.6 checked a parent-first load order for 201 relations across 269 foreign keys and confirmed all five existing journal account codes join to the new chart. The small reports include these checks. Wait for the full bundles to publish and run the same report.
+- **2026-12-05** — 04.2–04.6 accepted both full variants after rebuilding from seed, validating the portable files, and reconciling all three waves. Each has 36,506,316 rows and 200 populated business tables. The full regional pair reconciles to $37,288.50 after deduplication, with $12,307.50 of append overstatement. Both profiles retained all seven exceptions and 5 versus 3 shipped units. All 30 tests passed. [Phase 05 handoff](../../../../contract/v1.2/maintainer/expansion-handoff.md).
