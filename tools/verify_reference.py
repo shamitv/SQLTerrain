@@ -299,13 +299,13 @@ def _ordinary_stock_panel(bundle):
     return {"store_id": 17, "ordinary_panel_skus": len(balances), "daily_observations_per_sku": len(expected_dates)}
 
 
-def verify_pair(event, running, different_seed=None):
+def verify_pair(event, running, different_seed=None, *, catalog_home=V1):
     recipe = read_json(V1 / "maintainer/profiles.json")
     packages = event.analyst_bytes()
     require(set(packages) == {Path("README.md"), Path("catalog.json")} and packages == running.analyst_bytes(),
             "analyst package includes extra material or differs across realizations")
     for name, data in packages.items():
-        require(data == (V1 / "analyst" / name).read_bytes(), f"unexpected analyst material in {name}")
+        require(data == (catalog_home / "analyst" / name).read_bytes(), f"unexpected analyst material in {name}")
         require(all(token not in data for token in (b"PO-2107-05", b"event_quantity", b"running_quantity", b"open_dispatches", b"v01", b"v02")),
                 f"scenario disclosure in {name}")
     manifest_inputs = ("profile", "seed", "coverage", "catalog_version", "generator_version")
