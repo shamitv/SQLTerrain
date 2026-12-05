@@ -10,10 +10,14 @@ import sys
 from .reference_bundle import publish
 from .reference_examples import emit_reports, ordinary_partner_dispatches, reserved_dispatches
 from .reference_population import RetailHistory
+from .history_examples import emit_history_examples
 
 
 V1 = Path(__file__).resolve().parents[1] / "contract/v1"
+V1_1 = V1.with_name("v1.1")
+CATALOGS = {"1.0.0": V1, "1.1.0": V1_1}
 GENERATOR_VERSION = "phase02-1.0.0"
+HISTORY_GENERATOR_VERSION = "phase03-1.1.0"
 
 
 def read_json(path):
@@ -22,8 +26,9 @@ def read_json(path):
 
 def generate(output, profile, seed=None, variant=None, catalog_version="1.0.0", *, progress=lambda stage: None):
     recipe = read_json(V1 / "maintainer/profiles.json")
-    if catalog_version != recipe["catalog_version"]:
+    if catalog_version not in CATALOGS:
         raise ValueError(f"unsupported catalog version {catalog_version!r}")
+    historical = catalog_version == "1.1.0"
     if profile not in recipe["profiles"]:
         raise ValueError(f"unknown profile {profile!r}")
     if seed is None:
@@ -46,12 +51,15 @@ def generate(output, profile, seed=None, variant=None, catalog_version="1.0.0", 
         dispatches = reserved_dispatches(templates, choice)
         dispatches.extend(ordinary_partner_dispatches(spool, seed))
         emit_reports(spool, dispatches, recipe["shipment_scope"], choice["rule"])
-        RetailHistory(spool, recipe, profile, seed, shared).populate(progress)
+        if historical:
+            emit_history_examples(spool.add, dispatches)
+        RetailHistory(spool, recipe, profile, seed, shared, historical=historical).populate(progress)
         return dispatches
 
-    build = {"catalog_version": catalog_version, "generator_version": GENERATOR_VERSION, "profile": profile,
+    generator_version = HISTORY_GENERATOR_VERSION if historical else GENERATOR_VERSION
+    build = {"catalog_version": catalog_version, "generator_version": generator_version, "profile": profile,
              "seed": seed, "variant": variant, "coverage": recipe["coverage"]}
-    return publish(output, V1 / "analyst", build, populate, progress=progress)
+    return publish(output, CATALOGS[catalog_version] / "analyst", build, populate, progress=progress)
 
 
 def main(argv=None):
@@ -60,7 +68,7 @@ def main(argv=None):
     parser.add_argument("--profile", required=True, choices=("small", "full"))
     parser.add_argument("--seed", type=int, help="default: recipe reference seed (2002)")
     parser.add_argument("--variant", help="default: recipe default variant (v01)")
-    parser.add_argument("--catalog-version", default="1.0.0")
+    parser.add_argument("--catalog-version", choices=CATALOGS, default="1.0.0")
     args = parser.parse_args(argv)
     try:
         tables, rows = generate(args.output_dir, args.profile, args.seed, args.variant, args.catalog_version,

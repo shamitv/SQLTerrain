@@ -4,7 +4,7 @@ Implementation state: In progress
 
 **Prerequisite.** The v1 catalog identifies sources and grains. Phase 02 delivered both verified profile pairs and their [reference evidence](../../../../contract/v1/maintainer/reference-handoff.md).
 
-**Next action.** Extend generation and emit the new witnesses in **03.2** and **03.3**.
+**Next action.** Verify the generated histories, registered exceptions, and repeat builds in **03.4** and **03.5**.
 
 **Blockers.** No additional blocker is known.
 
@@ -15,3 +15,4 @@ Implementation state: In progress
 - **2026-12-03** — Revised 03.1 and 03.3–03.5 in the [plan](./plan.md) and [checklist](./to-do.md). The fixed examples disclosed their answers, so the handoff now calls for paired shipment feeds, tender reconciliations and a receipt with two defensible line-discount allocations. This session revised the requirements. Start 03.1 after phase 02.
 - **2026-12-04** — Received the [reference handoff](../../../../contract/v1/maintainer/reference-handoff.md) for 03.1, including reproducible small and full variants, witness keys, and row-level checks. Start the dated scenario register.
 - **2026-12-05** — 03.1 registered 12 cases and seven expected exceptions. The catalog validator accepts 38 tables in `1.1.0`; all 33 `1.0.0` table definitions compare equal. Both profile sizes are in scope for verification. Extend generation in 03.2 and 03.3.
+- **2026-12-05** — 03.2 and 03.3 added explicit history generation, ordinary adjacent tier intervals, and evidence for intake replay, late mapping, legacy promotions, pickup, and a cross-channel return. Both small variants published 1,208,783 rows across 38 tables and passed disk-backed portable validation. Full build and small repeats are underway. Reconcile the emitted records in 03.4.

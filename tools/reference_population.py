@@ -131,8 +131,9 @@ class Inventory:
 
 
 class RetailHistory:
-    def __init__(self, spool, recipe, profile, seed, reserved):
+    def __init__(self, spool, recipe, profile, seed, reserved, *, historical=False):
         self.add = spool.add
+        self.historical = historical
         self.draws = Draws(seed)
         self.recipe = recipe
         self.profile = recipe["profiles"][profile]
@@ -210,7 +211,14 @@ class RetailHistory:
             self.add("customer", customer)
             self.add("customer_account", source, account, str(opened))
             self.add("customer_account_mapping", source, account, valid_from, None, customer)
-            self.add("customer_tier_history", source, account, valid_from, None, "Standard" if regional else "Silver")
+            tier = "Standard" if regional else "Silver"
+            change = opened + timedelta(days=365)
+            if self.historical and customer % 7 == 0 and change <= self.end:
+                boundary = local_instant(change, 0)
+                self.add("customer_tier_history", source, account, valid_from, boundary, tier)
+                self.add("customer_tier_history", source, account, boundary, None, "Preferred" if regional else "Gold")
+            else:
+                self.add("customer_tier_history", source, account, valid_from, None, tier)
         for source, accounts in self.accounts.items():
             accounts.sort()
             self.account_starts[source] = [opened for opened, _ in accounts]
@@ -361,6 +369,12 @@ class RetailHistory:
             net_total += units * net
             recorded = units * (gross if pre_cutover else net)
             self.add("store_sale_line", *scope, line, prefix + sku[3:], units, money(recorded), money(units * discount))
+            if self.historical and pre_cutover and sale.day.year <= 2012:
+                coordinate = location, str(sale.day), sale.number, line
+                if self.draws.index("promotion_field", coordinate, "retained", 12) == 0:
+                    blank = self.draws.index("promotion_field", coordinate, "blank", 3) == 0
+                    code = "" if blank else "SAVE5" if discount else "NONE"
+                    self.add("store_sale_line_promotion", *scope, line, code)
             for part, (lot, quantity) in enumerate(self.stock.take(location, sku, units), 1):
                 movement = f"MV-{location}-{sale.number}-{line}-{part}"
                 self.add("stock_movement", movement, location, lot, sale.sold_at, -quantity, None, None, *scope, line, None, None)

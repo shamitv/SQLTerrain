@@ -43,3 +43,5 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 ## Implementation records
 
 **2026-12-05 · 03.1.** The [scenario register](../../../../contract/v1.1/maintainer/scenarios.json) records the four eras, competing interpretations, independent observations, and exact expected exception keys. The additive `1.1.0` catalog keeps existing table definitions and adds five intake and fulfillment tables. Acceptance repeats both small variants and verifies each full variant once.
+
+**2026-12-05 · 03.2 and 03.3.** Select the versioned extension with `--catalog-version 1.1.0`. Ordinary tier transitions and legacy codes use stable coordinates. Both variants share the added intake, item mapping, promotion, reservation, pickup, and cross-channel return records. The [build guide](../../../../contract/v1.1/maintainer/history-build.md) gives the acceptance commands.
