@@ -51,13 +51,13 @@ def _pg_objects(connection, schema):
 def _pg_columns(connection, schema):
     return connection.execute("""
         SELECT relation.relname, attribute.attname, format_type(attribute.atttypid, attribute.atttypmod),
-               attribute.attnotnull, collation.collname, col_description(relation.oid, attribute.attnum),
+               attribute.attnotnull, column_collation.collname, col_description(relation.oid, attribute.attnum),
                attribute.attidentity, attribute.attgenerated,
                pg_get_expr(default_value.adbin, default_value.adrelid)
         FROM pg_class AS relation
         JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
         JOIN pg_attribute AS attribute ON attribute.attrelid = relation.oid
-        LEFT JOIN pg_collation AS collation ON collation.oid = attribute.attcollation
+        LEFT JOIN pg_collation AS column_collation ON column_collation.oid = attribute.attcollation
         LEFT JOIN pg_attrdef AS default_value
           ON default_value.adrelid = relation.oid AND default_value.adnum = attribute.attnum
         WHERE namespace.nspname = %s AND relation.relkind = 'r'

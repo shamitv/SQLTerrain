@@ -50,7 +50,7 @@ def table_ddl(table, engine, schema=None):
     for column in table["columns"]:
         name = quote(column["name"])
         kind = physical_type(column, engine)
-        collation = (' COLLATE "C"' if schema else " COLLATE BINARY") if kind == "TEXT" else ""
+        collation = (' COLLATE "C"' if engine == "postgresql" else " COLLATE BINARY") if kind == "TEXT" else ""
         required = "" if column["nullable"] else " NOT NULL"
         check = ""
         if engine == "sqlite" and column["type"] == "boolean":

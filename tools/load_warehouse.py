@@ -231,6 +231,8 @@ def main(argv=None):
 
     signal.signal(signal.SIGTERM, _interrupted)
     try:
+        if args.report and _exists(args.report):
+            raise ContractError(f"report already exists: {args.report}")
         bundle = Bundle(args.bundle)
         if args.action == "verify":
             result = verify_database(bundle, args.sqlite, "", args.schema, inspect_database)
@@ -240,7 +242,8 @@ def main(argv=None):
             result = load_postgres(bundle, "", args.schema, inspect_database, progress)
         data = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
         if args.report:
-            args.report.write_text(data, encoding="utf-8")
+            with args.report.open("x", encoding="utf-8") as report:
+                report.write(data)
         else:
             print(data, end="")
     except KeyboardInterrupt:
