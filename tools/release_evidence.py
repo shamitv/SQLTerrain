@@ -23,6 +23,11 @@ def digest(path):
 def compare_rebuilds(source, work, profile, variant):
     baseline_path = source / profile / variant
     baseline = Bundle(baseline_path)
+    manifest = baseline.manifest
+    _require(manifest["catalog_version"] == "1.2.0" and manifest["seed"] == 2002
+             and manifest["profile"] == profile and manifest["variant"] == variant
+             and manifest["coverage"] == {"from": "2002-01-01", "through": "2025-12-31"},
+             f"{baseline_path}: release input differs")
     business = sum(baseline.entries[name]["row_count"] > 0 and table["domain"] != "reference"
                    for name, table in baseline.tables.items())
     _require(len(baseline.tables) == 201 and business == 200, "unexpected populated table counts")
@@ -35,6 +40,7 @@ def compare_rebuilds(source, work, profile, variant):
             _require(digest(path / name) == expected, f"{path}: changed {name}")
         Bundle(path).preflight()
     return {"profile": profile, "variant": variant, "repetitions": 2, "business_tables": business,
+            "generator_version": manifest["generator_version"],
             "manifest_sha256": hashes["maintainer/manifest.json"]}
 
 
@@ -42,6 +48,7 @@ def dump_metadata(path):
     """Compare the exported SQL outside COPY data and check the allowed relation inventory."""
     statements = []
     copies = []
+    allowed_objects = {b"SCHEMA", b"TABLE", b"CONSTRAINT", b"FK CONSTRAINT"}
     reading_data = False
     with path.open("rb") as stream:
         for line in stream:
@@ -49,6 +56,10 @@ def dump_metadata(path):
                 if line == b"\\.\n":
                     reading_data = False
                 continue
+            if line.startswith(b"-- Name: "):
+                identity = re.fullmatch(rb"-- Name: .+; Type: (.+); Schema: (?:warehouse|-); Owner: -\n", line)
+                _require(identity is not None and identity[1] in allowed_objects,
+                         f"{path}: unexpected object metadata {line!r}")
             if line.startswith(b"COPY "):
                 table = re.fullmatch(rb"COPY warehouse\.([a-z0-9_]+) \(.+\) FROM stdin;\n", line)
                 _require(table is not None, f"{path}: unexpected COPY target")
@@ -67,7 +78,7 @@ def evidence(source, work, output, revision):
     expected_tables = sorted(Bundle(source / "small/v01").tables)
     visible = [*docs().values()]
     for profile in ("small", "full"):
-        small_dump = None
+        paired_dump = None
         for variant in ("v01", "v02"):
             rebuilds.append(compare_rebuilds(source, work, profile, variant))
             same_case = {}
@@ -89,9 +100,9 @@ def evidence(source, work, output, revision):
                                  "input_manifest_sha256": retained["manifest_sha256"]})
             ddl, copied = dump_metadata(work / "unpacked" / f"postgresql-{profile}-{variant}" / "warehouse.sql")
             _require(copied == expected_tables, "exported COPY inventory differs")
-            if small_dump is not None:
-                _require(small_dump == ddl, f"{profile}: paired PostgreSQL exported definitions differ")
-            small_dump = ddl
+            if paired_dump is not None:
+                _require(paired_dump == ddl, f"{profile}: paired PostgreSQL exported definitions differ")
+            paired_dump = ddl
             visible.append(ddl)
     for token in (*PRIVATE_TOKENS, "4817", "alder_small_a", "alder_small_b", "alder_full_a", "alder_full_b"):
         _require(all(token.encode() not in value for value in visible), f"private identifier exposed: {token}")
