@@ -197,7 +197,7 @@ def fulfillment(sql):
         """, MAY),
         "web": sql.rows(f"""
             WITH allocation AS (
-                SELECT l.web_order_id, l.order_line_no, SUM(l.shipped_qty) AS shipped,
+                SELECT l.web_order_id, l.order_line_no, CAST(SUM(l.shipped_qty) AS BIGINT) AS shipped,
                        COUNT(DISTINCT s.ship_from_location_id) AS locations
                 FROM outbound_shipment_line AS l JOIN outbound_shipment AS s USING (shipment_id)
                 WHERE l.web_order_id IN ('WB-210402-01', 'WB-210402-02')
