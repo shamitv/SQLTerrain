@@ -1,9 +1,6 @@
 """Inventory live analyst-facing database metadata and verify the catalog boundary."""
 
-from hashlib import file_digest
-
-from tools.load_warehouse import readback
-from tools.warehouse_contract import ContractError, _require
+from tools.warehouse_contract import _require
 from tools.warehouse_sql import physical_type, table_ddl
 
 
@@ -136,19 +133,3 @@ def postgres_metadata(connection, tables, schema):
     _require(extras == (None, False, False, False, False, False),
              "PostgreSQL has unexpected schema comments, routines, types, triggers, policies, or rules")
     return {"schema": schema, "objects": objects, "columns": columns, "constraints": constraints}
-
-
-def inspect_database(connection, bundle, schema):
-    """Measure canonical parity and collect metadata from the same snapshot."""
-    if schema:
-        version = connection.execute("SHOW server_version").fetchone()[0]
-        metadata = postgres_metadata(connection, bundle.tables, schema)
-        engine = "postgresql"
-    else:
-        version = connection.execute("SELECT sqlite_version()").fetchone()[0]
-        metadata = sqlite_metadata(connection, bundle.tables)
-        engine = "sqlite"
-    with bundle.manifest_path.open("rb") as stream:
-        manifest_digest = file_digest(stream, "sha256").hexdigest()
-    return {"engine": engine, "engine_version": version, "manifest_sha256": manifest_digest,
-            "tables": readback(connection, bundle, schema), "metadata": metadata}

@@ -16,6 +16,7 @@ from tools.warehouse_contract import (
     ContractError, _checked_rows, _identifier, _read_json, _validate_manifest,
     primary_key, render_row, validate_catalog,
 )
+from tools.warehouse_metadata import postgres_metadata, sqlite_metadata
 from tools.warehouse_sql import column_list, load_order, logical_value, qualified, quote, sqlite_value, table_ddl
 
 BATCH_SIZE = 16_384
@@ -132,6 +133,22 @@ def readback(connection, bundle, schema=None):
     return report
 
 
+def inspect_database(connection, bundle, schema):
+    """Measure canonical parity and collect metadata from the same snapshot."""
+    if schema:
+        version = connection.execute("SHOW server_version").fetchone()[0]
+        metadata = postgres_metadata(connection, bundle.tables, schema)
+        engine = "postgresql"
+    else:
+        version = connection.execute("SELECT sqlite_version()").fetchone()[0]
+        metadata = sqlite_metadata(connection, bundle.tables)
+        engine = "sqlite"
+    with bundle.manifest_path.open("rb") as stream:
+        manifest_digest = file_digest(stream, "sha256").hexdigest()
+    return {"engine": engine, "engine_version": version, "manifest_sha256": manifest_digest,
+            "tables": readback(connection, bundle, schema), "metadata": metadata}
+
+
 def _load(connection, bundle, schema, progress):
     if schema:
         connection.execute(f"CREATE SCHEMA {quote(schema)}")
@@ -178,6 +195,9 @@ def _postgres(dsn):
 def _postgres_session(connection):
     if connection.execute("SHOW server_encoding").fetchone()[0] != "UTF8":
         raise ContractError("PostgreSQL database must use UTF8")
+    connection.execute("SET LOCAL client_encoding = 'UTF8'")
+    if connection.execute("SHOW session_replication_role").fetchone()[0] != "origin":
+        raise ContractError("PostgreSQL must enforce foreign keys during load and verification")
     connection.execute("SET LOCAL TIME ZONE 'UTC'")
     connection.execute("SET LOCAL DateStyle = 'ISO, YMD'")
     connection.execute("SET LOCAL search_path = pg_catalog")
@@ -223,8 +243,6 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.postgres and (not _identifier(args.schema) or len(args.schema) > 63):
         parser.error("--schema must be a portable SQL identifier of at most 63 characters")
-
-    from tools.warehouse_metadata import inspect_database
 
     def progress(message):
         print(message, file=sys.stderr, flush=True)

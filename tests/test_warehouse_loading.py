@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from tools import load_warehouse as loader
 from tools.warehouse_contract import ContractError, encode_row
-from tools.warehouse_metadata import inspect_database
+from tools.load_warehouse import inspect_database
 
 
 def boundary_bundle(root):
