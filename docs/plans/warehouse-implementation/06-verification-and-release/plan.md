@@ -42,3 +42,5 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-06 · 06.1–06.5.** Build two fresh repetitions of all four inputs. Publish one analyst archive per engine, profile, and variant. Use a neutral SQLite filename or a schema-scoped PostgreSQL SQL export and a common quick start. Keep the tutorial and maintainer evidence beside the analyst archive directory. The [release build guide](../../../../contract/v1.2/maintainer/release-build.md) records the commands.
 
 **2026-12-06 · 06.3.** The tutorial is generated independently from the archive checks. SQLite quick start was exercised through its documented Python connection and equivalent schema inspection. PostgreSQL quick start was exercised with the local patched 16.15 client.
+
+**2026-12-06 · 06.2.** The independent SQL observations matched across engines for all four input datasets. All eight retained databases matched the portable manifests and had equal metadata within both engine pairs.
