@@ -36,3 +36,7 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 ## Phase 05 handoff
 
 **2026-12-06 · 06.1–06.2.** The [database handoff](../../../../contract/v1.2/maintainer/database-handoff.md) supplies four SQLite files and four PostgreSQL databases, their matching manifests, the recheck commands, and the ordinary type guide. Start with repeat generation for 06.1. Use the eight retained databases for the independent SQL and parity repeat in 06.2.
+
+## Release implementation
+
+**2026-12-06 · 06.1–06.5.** Build two fresh repetitions of all four inputs. Publish one analyst archive per engine, profile, and variant. Use a neutral SQLite filename or a schema-scoped PostgreSQL SQL export and a common quick start. Keep the tutorial and maintainer evidence beside the analyst archive directory. The [release build guide](../../../../contract/v1.2/maintainer/release-build.md) records the commands.

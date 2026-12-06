@@ -9,3 +9,5 @@
 See the [plan](./plan.md) and [status](./status.md).
 
 The [database handoff](../../../../contract/v1.2/maintainer/database-handoff.md) records the evidence for 05.1–05.5.
+
+The release review for **05.5** selected an unrelated example amount for the ordinary type guide. Phase 6 records the new documentation hash with its paired checks.

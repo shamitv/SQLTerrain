@@ -9,3 +9,5 @@
 See the [plan](./plan.md) and [status](./status.md).
 
 The [Phase 05 handoff](../../../../contract/v1.2/maintainer/database-handoff.md) provides the eight verified load targets for **06.2**. Begin with **06.1**.
+
+The [release build guide](../../../../contract/v1.2/maintainer/release-build.md) describes archive creation and acceptance. Each item closes when its regeneration, database, or package evidence passes.
