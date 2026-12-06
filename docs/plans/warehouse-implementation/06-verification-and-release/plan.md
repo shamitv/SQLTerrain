@@ -44,3 +44,5 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-06 · 06.3.** The tutorial is generated independently from the archive checks. SQLite quick start was exercised through its documented Python connection and equivalent schema inspection. PostgreSQL quick start was exercised with the local patched 16.15 client.
 
 **2026-12-06 · 06.2.** The independent SQL observations matched across engines for all four input datasets. All eight retained databases matched the portable manifests and had equal metadata within both engine pairs.
+
+**2026-12-06 · 06.1 and 06.4–06.5.** Both fresh repeats matched all four accepted manifests and table hashes. The eight clean archive destinations matched retained database parity and metadata. The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) records the deliverables and evidence.
