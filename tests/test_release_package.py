@@ -15,9 +15,19 @@ class AnalystPackageTests(unittest.TestCase):
             payload.write_bytes(b"database sample")
             archive = root / "release.tar.gz"
             build("sqlite", payload, archive)
+            with self.assertRaises(FileExistsError):
+                build("sqlite", payload, archive)
             with tarfile.open(archive) as packed:
                 self.assertEqual(packed.getnames(), [*docs(), "warehouse.sqlite"])
             extract("sqlite", archive, root / "clean")
             self.assertEqual((root / "clean/warehouse.sqlite").read_bytes(), payload.read_bytes())
             with self.assertRaisesRegex(ContractError, "unexpected member"):
                 extract("postgresql", archive, root / "wrong-engine")
+
+    def test_failed_build_leaves_a_fresh_destination(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "release.tar.gz"
+            with self.assertRaises(FileNotFoundError):
+                build("sqlite", root / "missing.sqlite", archive)
+            self.assertEqual(list(root.iterdir()), [])

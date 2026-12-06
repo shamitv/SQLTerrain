@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import closing
+import os
 from pathlib import Path
 import shutil
 import tarfile
@@ -20,16 +21,20 @@ def docs():
 
 
 def build(engine, source, archive):
-    with TemporaryDirectory(prefix="analyst-", dir=archive.parent) as scratch:
+    if os.path.lexists(archive):
+        raise FileExistsError(archive)
+    with TemporaryDirectory(prefix=".analyst-", dir=archive.parent) as scratch:
         root = Path(scratch)
         for name, value in docs().items():
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(value)
-        with archive.open("xb") as file, tarfile.open(fileobj=file, mode="w:gz", compresslevel=3) as output:
+        pending = root / "archive.tar.gz"
+        with tarfile.open(pending, mode="w:gz", compresslevel=3) as output:
             for name in DOCS:
                 output.add(root / name, arcname=name, recursive=False)
             output.add(source, arcname=PAYLOAD[engine], recursive=False)
+        os.link(pending, archive)
 
 
 def extract(engine, archive, destination):
