@@ -182,19 +182,26 @@ def migration(sql):
 def fulfillment(sql):
     return {
         "refund": sql.rows(f"""
-            SELECT sale.period_id, posting.period_id, posting.posting_date, r.returned_qty,
-                   {sql.cents('f.refund_amount')}, {sql.cents('SUM(j.debit_amount)')},
+            WITH sale_period AS MATERIALIZED (
+                SELECT sale.period_id, period.closed_at
+                FROM ledger_entry AS sale JOIN accounting_period AS period USING (period_id)
+                WHERE {sql.match(SALE_FIELDS, 'sale')}
+            ), matching_refunds AS MATERIALIZED (
+                SELECT f.refund_id, f.refunded_at, f.refund_amount, r.returned_qty
+                FROM return_line AS r JOIN refund AS f USING (return_id)
+                WHERE {sql.match(SALE_FIELDS, 'r')}
+            ), posting AS MATERIALIZED (
+                SELECT e.entry_id, e.period_id, e.posting_date, f.*
+                FROM matching_refunds AS f JOIN ledger_entry AS e USING (refund_id)
+            )
+            SELECT sale.period_id, posting.period_id, posting.posting_date, posting.returned_qty,
+                   {sql.cents('posting.refund_amount')}, {sql.cents('SUM(j.debit_amount)')},
                    {sql.cents('SUM(j.credit_amount)')},
-                   CASE WHEN period.closed_at < f.refunded_at THEN 1 ELSE 0 END
-            FROM return_line AS r JOIN refund AS f USING (return_id)
-            JOIN ledger_entry AS posting ON posting.refund_id = f.refund_id
-            JOIN ledger_line AS j ON j.entry_id = posting.entry_id
-            JOIN ledger_entry AS sale ON ({_qualified(SALE_FIELDS, 'sale')}) = ({_qualified(SALE_FIELDS, 'r')})
-            JOIN accounting_period AS period ON period.period_id = sale.period_id
-            WHERE {sql.match(SALE_FIELDS, 'r')}
-            GROUP BY sale.period_id, posting.period_id, posting.posting_date, r.returned_qty,
-                     f.refund_amount, period.closed_at, f.refunded_at
-        """, MAY),
+                   CASE WHEN sale.closed_at < posting.refunded_at THEN 1 ELSE 0 END
+            FROM sale_period AS sale CROSS JOIN posting JOIN ledger_line AS j USING (entry_id)
+            GROUP BY sale.period_id, posting.period_id, posting.posting_date, posting.returned_qty,
+                     posting.refund_amount, sale.closed_at, posting.refunded_at
+        """, (*MAY, *MAY)),
         "web": sql.rows(f"""
             WITH allocation AS (
                 SELECT l.web_order_id, l.order_line_no, CAST(SUM(l.shipped_qty) AS BIGINT) AS shipped,
