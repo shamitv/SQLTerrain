@@ -19,3 +19,7 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 ## Phase 04 handoff
 
 **2026-12-05 · 05.1.** Consume the four accepted `1.2.0` [portable bundles](../../../../contract/v1.2/maintainer/expansion-handoff.md). Each contains 201 relations, including the shared source directory, with a parent-first order across 269 foreign keys. The manifests, ordinary analyst package, and separate maintainer evidence are available for the eight planned loads.
+
+## Implementation review
+
+**2026-12-06 · 05.1–05.4.** The four accepted manifests remain the input to both engines. The physical mappings use SQLite strict tables and PostgreSQL exact numerics, with a shared ordinary type guide. PostgreSQL uses a local socket and one database per bundle so the analyst schema has a common name. Each fresh load verifies readback before publication. See the [load guide](../../../../contract/v1.2/maintainer/database-loading.md).
