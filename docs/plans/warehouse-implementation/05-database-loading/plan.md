@@ -23,3 +23,5 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 ## Implementation review
 
 **2026-12-06 · 05.1–05.4.** The four accepted manifests remain the input to both engines. The physical mappings use SQLite strict tables and PostgreSQL exact numerics, with a shared ordinary type guide. PostgreSQL uses a local socket and one database per bundle so the analyst schema has a common name. Each fresh load verifies readback before publication. See the [load guide](../../../../contract/v1.2/maintainer/database-loading.md).
+
+**2026-12-06 · 05.4–05.5.** All eight loads passed canonical readback, and the four within-engine comparisons passed. The [Phase 6 handoff](../../../../contract/v1.2/maintainer/database-handoff.md) records the verified locations, commands, and evidence.

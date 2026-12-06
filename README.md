@@ -12,4 +12,6 @@ The [historical build guide](contract/v1.1/maintainer/history-build.md) reproduc
 
 The [expanded build guide](contract/v1.2/maintainer/expansion-build.md) reproduces both variants of the `1.2.0` warehouse, with 200 populated business tables across the seven retail domains.
 
+The [database load guide](contract/v1.2/maintainer/database-loading.md) shows how to create and verify SQLite and PostgreSQL warehouses from the same expanded bundles.
+
 Read the [warehouse design brief](docs/warehouse-design.md) for the retailer’s timeline and the worked discount example. Contributors can follow the [six-phase implementation plan](docs/plans/warehouse-implementation/README.md) and the [repository instructions](AGENTS.md) for designing discovery cases and keeping phase records current.

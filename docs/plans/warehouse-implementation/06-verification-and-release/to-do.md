@@ -7,3 +7,5 @@
 - [ ] **06.5** Record package locations, exact release inputs, eight sets of observed results, and any limitations in the maintainer release evidence and phase status.
 
 See the [plan](./plan.md) and [status](./status.md).
+
+The [Phase 05 handoff](../../../../contract/v1.2/maintainer/database-handoff.md) provides the eight verified load targets for **06.2**. Begin with **06.1**.

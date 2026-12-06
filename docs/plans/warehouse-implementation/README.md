@@ -40,4 +40,4 @@ Update all three files in every phase touched by a work session, including parti
 3. Append a dated entry to `status.md` with the task IDs, work performed, evidence (a path, command and result, or review finding), blockers, and the next task. Set the current state to **Not started**, **In progress**, **Blocked**, or **Complete**. A phase is complete when its checklist and handoff checks pass.
 4. If the work changes a downstream handoff, update the receiving phase’s documents in the same session. Update this index when a phase’s purpose, order, or handoff changes.
 
-Phase 04 completed its [expanded catalog and portable dataset handoff](../../../contract/v1.2/maintainer/expansion-handoff.md). Implementation resumes with the engine type mappings in [task 05.1](05-database-loading/to-do.md).
+Phase 05 delivered the [eight verified database loads](../../../contract/v1.2/maintainer/database-handoff.md). Release work resumes with repeat generation in [task 06.1](06-verification-and-release/to-do.md).

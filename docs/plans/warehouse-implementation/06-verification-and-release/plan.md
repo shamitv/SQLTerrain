@@ -32,3 +32,7 @@ Deliver a versioned warehouse for exploration and for use as input to external t
 Record the exact release inputs, engine versions, parity reports, and discovery evidence per load. Confirm that each realization yields the same business conclusions on both engines. Compare the pair’s exposed DDL and ordinary documentation within each engine, then inspect shared views, comments, examples, and file names for disclosed case keys or interpretations. Release evidence must also cover reproducing the tutorial in a fresh directory and rebuilding the full warehouse from its recipe.
 
 Track [work items](./to-do.md) and [status](./status.md) using the [after-work update procedure](../README.md).
+
+## Phase 05 handoff
+
+**2026-12-06 · 06.1–06.2.** The [database handoff](../../../../contract/v1.2/maintainer/database-handoff.md) supplies four SQLite files and four PostgreSQL databases, their matching manifests, the recheck commands, and the ordinary type guide. Start with repeat generation for 06.1. Use the eight retained databases for the independent SQL and parity repeat in 06.2.
