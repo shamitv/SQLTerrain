@@ -1,6 +1,6 @@
-# Working on DemoDataWarehouse
+# Working on SQLTerrain
 
-Alder House is a synthetic retailer with one warehouse shaped by decades of change. The project will produce a portable dataset for analysts and for teams testing talk-to-data systems. Those teams own their prompts, system runs, and scoring. This repository verifies the warehouse it supplies.
+SQLTerrain supplies a portable synthetic retail warehouse for analysts and teams benchmarking text-to-SQL systems. Alder House is the fictional retailer whose history shapes the data. This repository verifies the warehouse. Benchmark teams own their prompts, system runs, and scoring.
 
 Start with the [warehouse design brief](docs/warehouse-design.md) for the business history and the [implementation roadmap](docs/plans/warehouse-implementation/README.md) for the current phase and its handoff.
 

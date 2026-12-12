@@ -1,6 +1,6 @@
 # Phase 06 · Verify and package the first release
 
-Deliver a versioned warehouse for exploration and for use as input to external talk-to-data tests. Maintainers verify properties of the data and its documentation. The external test owner handles prompting, system execution, and scoring.
+Deliver a versioned SQLTerrain warehouse for exploration and external text-to-SQL benchmarks. Maintainers verify properties of the data and its documentation. The external test owner handles prompting, system execution, and scoring.
 
 ## Work order
 
@@ -46,3 +46,5 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-06 · 06.2.** The independent SQL observations matched across engines for all four input datasets. All eight retained databases matched the portable manifests and had equal metadata within both engine pairs.
 
 **2026-12-06 · 06.1 and 06.4–06.5.** Both fresh repeats matched all four accepted manifests and table hashes. The eight clean archive destinations matched retained database parity and metadata. The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) records the deliverables and evidence.
+
+**2026-12-12 · 06.4–06.5.** The [project overview](../../../../README.md) uses SQLTerrain for the project and Alder House for the retailer. The 1.2.0 archive names, contents, and release handoff remain unchanged.

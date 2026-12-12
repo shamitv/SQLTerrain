@@ -1,4 +1,4 @@
-# Alder House warehouse implementation plan
+# SQLTerrain warehouse implementation plan
 
 Build one present-day warehouse whose contents reflect how Alder House operated from 2002 onward. An analyst should be able to trace a purchase through inventory, sales, fulfillment, and finance, even where the systems disagree. The [warehouse design brief](../../warehouse-design.md) defines the retailer’s history and the examples the implementation must reproduce.
 

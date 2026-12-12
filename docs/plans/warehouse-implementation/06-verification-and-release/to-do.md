@@ -12,4 +12,4 @@ The [Phase 05 handoff](../../../../contract/v1.2/maintainer/database-handoff.md)
 
 The [release build guide](../../../../contract/v1.2/maintainer/release-build.md) describes archive creation and acceptance.
 
-The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) records the completed checks.
+The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) records the completed checks. The 2026-12-12 review of **06.4–06.5** confirmed that all eight Alder House archives still match the manifest after the SQLTerrain rename.
