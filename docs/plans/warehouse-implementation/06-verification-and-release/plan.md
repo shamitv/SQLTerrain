@@ -48,3 +48,5 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-06 · 06.1 and 06.4–06.5.** Both fresh repeats matched all four accepted manifests and table hashes. The eight clean archive destinations matched retained database parity and metadata. The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) records the deliverables and evidence.
 
 **2026-12-12 · 06.4–06.5.** The [project overview](../../../../README.md) uses SQLTerrain for the project and Alder House for the retailer. The 1.2.0 archive names, contents, and release handoff remain unchanged.
+
+**2026-12-12 · 06.3–06.4.** Keep the [ten levels of worked SQL](../../../examples/difficulty_1.md) in the repository, separate from the analyst archives and the fixed kettle tutorial. Each level pairs ten retail questions with independent read-only queries and explanations. Check the Markdown links, run the examples on the eight retained loads and compare results across engines after accounting for storage units and date formats. Repeat those checks when the examples or their source tables change.
