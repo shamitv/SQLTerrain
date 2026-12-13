@@ -15,3 +15,5 @@ The [release build guide](../../../../contract/v1.2/maintainer/release-build.md)
 The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) records the completed checks. The 2026-12-12 review of **06.4–06.5** confirmed that all eight Alder House archives still match the manifest after the SQLTerrain rename.
 
 **2026-12-12 · 06.3–06.4.** Verified all 100 worked queries from [Level 1](../../../examples/difficulty_1.md) through [Level 10](../../../examples/difficulty_10.md) on both engines, profiles and variants. All eight analyst archives still match the release manifest. Recheck the examples alongside the next catalog change.
+
+**2026-12-13 · 06.4–06.5.** Checked the README introduction against the 1.2.0 release handoff. Recheck the table count when the catalog changes.

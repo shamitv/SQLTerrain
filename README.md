@@ -1,6 +1,6 @@
 # SQLTerrain
 
-SQLTerrain is a synthetic retail data warehouse for benchmarking text-to-SQL systems. Its records trace the history of Alder House, a fictional retailer that opened a web shop, acquired a regional chain, and introduced in-store pickup between 2002 and 2025.
+SQLTerrain is a synthetic retail data warehouse for testing how well text-to-SQL systems understand a complex schema and uncover business rules hidden in the data. Its 200 business tables trace the history of Alder House, a fictional retailer that opened a web shop, acquired a regional chain, and introduced in-store pickup between 2002 and 2025.
 
 Alder House kept the column name `line_amount` when it changed how its tills recorded discounts. Even a join on the right keys can overstate revenue when one order line ships from several locations.
 
