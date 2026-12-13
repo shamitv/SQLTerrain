@@ -6,9 +6,11 @@ Skills include conditional aggregation, combining sets of records and calculatin
 
 [← Level 5](difficulty_5.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 7 →](difficulty_7.md)
 
-## 1. Card and cash payments
+## 1. Estimate the volume for a card processing quote
 
-How many card and cash payments did each till system record in 2025, and what percentage of all payments used a card?
+**Payments Analyst**
+
+> Our processor quotes a fee per card payment. For each till system, how many card and cash payments did we take in 2025, and what percentage of all payments were by card?
 
 ```sql
 WITH payments AS (
@@ -25,11 +27,13 @@ FROM payments
 ORDER BY source_id;
 ```
 
-Each tender counts as a payment, so a receipt paid in two parts contributes twice. Multiplying by `100.0` before division keeps the fractional part of the percentage.
+Each tender counts as a payment. A shopper who split a bill between cash and card contributes two payments, one of them by card. The percentage uses all tenders as its denominator, and `100.0` preserves the fractional part.
 
-## 2. Accounts with several tier records
+## 2. Check what a latest-tier report would leave out
 
-For each loyalty system, how many accounts have one tier record and how many have several?
+**Data Governance Manager**
+
+> I need to decide whether we can use just the latest tier on the loyalty report. For each system, how many accounts have one tier record and how many would lose part of their history?
 
 ```sql
 WITH history AS (
@@ -45,11 +49,13 @@ GROUP BY source_id
 ORDER BY source_id;
 ```
 
-The first grouping gives each account with tier history one row. Several recorded versions can carry the same tier name, so this measures the number of versions.
+The first grouping gives each account with tier history one row within its issuing system. An account can have several versions of the same tier, so a second record alone does not establish a promotion or downgrade.
 
-## 3. Campaign discounts
+## 3. Find room for full-price features
 
-How many distinct products appeared in campaigns at each location, and how many had a positive discount in at least one campaign?
+**Merchandising Manager**
+
+> I’m deciding how much space to give full-price items in the next flyer. At each location, how many different products have we featured in campaigns, and how many of those got a campaign discount at least once?
 
 ```sql
 WITH offers AS (
@@ -67,11 +73,13 @@ GROUP BY o.location_id, l.location_name
 ORDER BY o.location_id;
 ```
 
-Taking the maximum of the zeroes and ones marks a product if any campaign discounted it. Each SKU contributes at most once to a location's total.
+Each SKU counts once per location. `MAX` flags it if any campaign offered a discount. Subtracting the two counts gives the number of featured products with no recorded campaign discount at that location.
 
-## 4. Journal activity by account
+## 4. Reconcile the annual movement in each account
 
-How much did finance post in debits and credits to each active ledger account in 2025, by currency?
+**Financial Controller**
+
+> I need to explain the movement between our opening and closing balances. For each account with postings in 2025, can I see total debits, total credits and the net change in each currency?
 
 ```sql
 WITH postings AS (
@@ -89,11 +97,13 @@ JOIN ledger_account AS a ON a.account_code = p.account_code
 ORDER BY p.currency, p.account_code;
 ```
 
-The entry determines the posting date and currency. The lines supply amounts for each account. A negative net debit means credits exceeded debits during the year.
+The entry supplies the posting date and currency. The lines supply the amounts for each account. A negative net debit means credits exceeded debits. To calculate a closing balance, the controller also needs the opening balance.
 
-## 5. Original sales channels for returns
+## 5. Decide where to teach the web returns procedure
 
-For each system recording returns, how many returned units trace back to store purchases and how many to web orders?
+**Returns Supervisor**
+
+> I’m updating the counter training for each returns system. How many units did staff take back from web orders, how many came from store purchases, and how many can’t we trace to a single channel?
 
 ```sql
 WITH origins AS (
@@ -115,11 +125,13 @@ GROUP BY source_id
 ORDER BY source_id;
 ```
 
-The return header identifies the system that took the return. The original sale references on each line identify where the customer bought the item. Ambiguous links get a separate count.
+The header identifies the system staff used to accept the return. The sale references on each line identify the purchase channel. The sums count units, so one trip to the counter can contribute several units, even from different channels.
 
-## 6. Web order sizes
+## 6. Size a trial for single-unit orders
 
-How many web orders placed in 2025 contained one unit, two to three units, or at least four units?
+**Fulfillment Manager**
+
+> We’re considering a separate packing bench for single-unit web orders. How many 2025 orders would have qualified? Split the rest into orders with two or three units and orders with four or more.
 
 ```sql
 WITH baskets AS (
@@ -136,11 +148,13 @@ SELECT SUM(CASE WHEN units = 1 THEN 1 ELSE 0 END) AS one_unit,
 FROM baskets;
 ```
 
-Summing quantities across each order gives the basket size. The three counts then classify whole orders, including those with several units on one line.
+Summing the quantities first puts an order for three identical towels in the middle group even if it has a single line. The single-unit count gives a starting estimate for the trial. Check for store pickups before allocating space at the warehouse.
 
-## 7. Store and web transaction counts
+## 7. Set control totals for a sales dashboard
 
-How many store receipts and web orders did each source record in 2025?
+**Business Intelligence Analyst**
+
+> I want to catch missing or duplicated sales when I combine our store and web reports. What 2025 transaction count should I expect from each source, keeping store receipts and web orders separate?
 
 ```sql
 WITH transactions AS (
@@ -159,11 +173,13 @@ GROUP BY channel, source_id
 ORDER BY channel, source_id;
 ```
 
-Store receipts use the local trading date and web orders use the UTC placement time. `UNION ALL` keeps repeated source labels so every transaction contributes to the count.
+Store receipts use the local trading date and web orders use the UTC placement time. `UNION ALL` keeps one row per transaction. Compare each source separately because an overcount in one can hide a shortfall in another.
 
-## 8. Products common to purchasing and web orders
+## 8. Build a tea towel list for supplier reviews
 
-Which products appeared on both purchase orders and web orders in the last quarter of 2025, starting with the first ten by name?
+**Textiles Buyer**
+
+> For my supplier meetings, I want to start with tea towels that both our buyers and our online customers ordered in the last quarter of 2025. Can you give me their names and SKUs?
 
 ```sql
 WITH shared_skus AS (
@@ -181,15 +197,17 @@ WITH shared_skus AS (
 SELECT p.sku, p.product_name
 FROM shared_skus AS s
 JOIN product AS p ON p.sku = s.sku
-ORDER BY p.product_name, p.sku
-LIMIT 10;
+WHERE LOWER(p.product_name) LIKE '%tea towel%'
+ORDER BY p.product_name, p.sku;
 ```
 
-`INTERSECT` keeps each common SKU once. A match establishes activity in both channels, but tracing a particular unit from supplier to buyer would require more evidence.
+`INTERSECT` keeps each shared SKU once. The name search narrows the list to products labeled as tea towels. The two orders can refer to different batches of the same product.
 
-## 9. Products unique to older collections
+## 9. Separate older ranges for the catalog archive
 
-Which products appeared only in collections launched before 2015, starting with the first ten SKUs?
+**Catalog Manager**
+
+> I’m sorting product photos from before the 2019 collection launch. Which SKUs can I flag for archiving because they appeared in earlier collections and never came back in 2019 or later?
 
 ```sql
 WITH launches AS (
@@ -197,18 +215,19 @@ WITH launches AS (
     FROM product_collection AS c
     JOIN product_collection_item AS i ON i.collection_id = c.collection_id
 )
-SELECT sku FROM launches WHERE launch_on < '2015-01-01'
+SELECT sku FROM launches WHERE launch_on < '2019-01-01'
 EXCEPT
-SELECT sku FROM launches WHERE launch_on >= '2015-01-01'
-ORDER BY sku
-LIMIT 10;
+SELECT sku FROM launches WHERE launch_on >= '2019-01-01'
+ORDER BY sku;
 ```
 
-`EXCEPT` removes every SKU found in the later group. The date refers to the collection launch, so these results alone cannot establish when a product left the shelves.
+`EXCEPT` removes every SKU used in a later collection. Check current listings before retiring any images. A collection launch date alone cannot establish when a product left the shelves.
 
-## 10. Share of purchase orders
+## 10. Identify suppliers for contingency planning
 
-Which ten suppliers received the most purchase orders in 2025, and what share of all orders did each receive?
+**Enterprise Risk Manager**
+
+> We need backup plans for the suppliers we order from most often. Which ten received the most purchase orders in 2025, and what share of all our orders went to each?
 
 ```sql
 WITH supplier_counts AS (
@@ -229,4 +248,4 @@ ORDER BY c.orders_received DESC, s.supplier_id
 LIMIT 10;
 ```
 
-The totals CTE returns one row, so the cross join gives each supplier the same denominator. Calculating that total before applying the limit keeps smaller suppliers in the denominator.
+The cross join gives each supplier the same total, including orders sent to suppliers outside the top ten. A supplier handling many small orders may rank highly here. Assessing financial exposure would also require order values and currencies.

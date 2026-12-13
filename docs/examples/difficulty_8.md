@@ -6,9 +6,11 @@ Skills include joining effective histories, checking coverage, detecting gaps, a
 
 [← Level 7](difficulty_7.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 9 →](difficulty_9.md)
 
-## 1. Loyalty tier at checkout
+## 1. Rebuild the 2022 loyalty report
 
-How many store receipts with an account in 2022 belonged to each loyalty tier at the time of sale, and how many lacked a unique tier match?
+**Marketing Analyst**
+
+> For the 2022 loyalty report, I want to credit each in-store purchase to the tier the member held at checkout. Of the receipts with a customer number, how many fall into each tier and how many can’t we assign with confidence?
 
 ```sql
 WITH matches AS (
@@ -34,11 +36,13 @@ GROUP BY tier_at_sale
 ORDER BY receipts DESC, tier_at_sale;
 ```
 
-The account issuer identifies the loyalty account, while the till source helps identify the receipt. Grouping on the complete receipt key keeps a receipt with overlapping tier versions from inflating the count.
+Use the account issuer and number to find the tier at the sale timestamp. Grouping by the full receipt key counts a purchase once even if two tiers overlap. A shopper who returned to buy again contributes another receipt.
 
-## 2. Stock coverage for items sold
+## 2. Choose stores for a replenishment trial
 
-For 2025 sales at original-chain stores 1000 through 1003, how many lines can be traced to a unique SKU and an observed closing balance on the sale date?
+**Replenishment Planner**
+
+> I want to test a reorder rule that uses the stock left at closing on days an item sold. At each of our original stores 1000 through 1003, how many 2025 sales lines can we match to that evening’s stock count? Where we can’t, was the item unclear or was the count missing?
 
 ```sql
 WITH mapped AS (
@@ -65,11 +69,13 @@ GROUP BY m.store_id
 ORDER BY m.store_id;
 ```
 
-The three coverage counts add up to the sale-line count. A uniquely mapped item can still have no inventory observation that evening. A recorded balance of zero counts as an observation.
+First identify the SKU for the store’s item code on the trading date. Only a single match qualifies for the stock check. A recorded zero is usable, and each sale line for that SKU on that date uses the same closing balance.
 
-## 3. Monthly counts around the start of a nightly feed
+## 3. Decide which missing stock records to investigate
 
-At store 1000, how many month-end item counts had a corresponding nightly close from October 2008 through March 2009?
+**Data Analyst**
+
+> How far back should I ask store 1000 to search for missing nightly stock files? From October 2008 through March 2009, show me how many items counted at each month-end also had a nightly balance and which gaps predate the store’s first scheduled feed.
 
 ```sql
 SELECT m.count_date, l.stock_feed_from, COUNT(*) AS counted_items,
@@ -88,11 +94,13 @@ GROUP BY m.count_date, l.stock_feed_from
 ORDER BY m.count_date;
 ```
 
-The monthly records establish which items to check on each count date. The feed start separates dates outside the nightly history from later dates that warrant a closer look.
+Start with the items on each monthly count sheet. A missing balance from before the feed began is expected. A gap on or after the start date warrants checking the file for that night, even if other items came through.
 
-## 4. Receipts within a register session
+## 4. Check the till closeout records
 
-For each register, how many receipt issues occurred inside the recorded session for the right till and trading date?
+**Store Operations Supervisor**
+
+> Which tills should I follow up on after closeout? For each register, count receipts issued during the correct trading day and session. Break out register or date mismatches, missing closes and receipts issued outside the recorded session.
 
 ```sql
 WITH checks AS (
@@ -115,11 +123,13 @@ GROUP BY register_id, timing
 ORDER BY register_id, timing;
 ```
 
-The session ID identifies the linked session. The checks then compare local trading dates separately from UTC opening and closing times. A session can cross midnight in UTC.
+Compare the local trading day separately from the UTC issue time because a session can span midnight in UTC. The first failed check determines the reason shown. Without a close time the supervisor cannot verify the full interval.
 
-## 5. Price book in force at checkout
+## 5. Decide which checkout prices need a review
 
-For sale lines with saved price records, how often does the referenced price book cover the correct store and trading date, and does the unit price agree with the list price?
+**Store Pricing Coordinator**
+
+> I want to check the price book before asking store staff to explain a price difference. Where we saved the checkout price, how many lines used the right store’s price book on the right day, and how many of those matched the list price? Break it down by store and currency.
 
 ```sql
 WITH prices AS (
@@ -140,11 +150,13 @@ GROUP BY store_id, currency, comparison
 ORDER BY store_id, currency, comparison;
 ```
 
-The first failed check determines each label. A price difference can warrant reviewing discounts or overrides. The result covers only lines with a retained price record.
+Add `Matches` and `Different price` to count the lines that pass both store and date checks. Only the second group needs a closer look at discounts or overrides. Lines without saved prices fall outside this review.
 
-## 6. Gaps between published price book versions
+## 6. Find dates that need archived price lists
 
-Which intervals between recorded versions of the same price book have no effective version?
+**Merchandise Pricing Specialist**
+
+> Our buyers need the old price lists. Can you give me the gaps between editions of each price book so I can ask stores for copies covering just those dates?
 
 ```sql
 WITH coverage AS (
@@ -163,11 +175,13 @@ WHERE prior_coverage_end < effective_from
 ORDER BY price_book_id, gap_starts_on, gap_ends_before;
 ```
 
-The furthest end date across all earlier versions accounts for versions that overlap or nest. An interval here marks a gap in the saved price history. The records alone cannot establish whether the store stopped selling during that time.
+The running maximum end date catches overlapping editions that still cover a date after a shorter edition expires. Request copies from `gap_starts_on` through the day before `gap_ends_before`. The gap tells us only what is missing from the archive.
 
-## 7. Supplier quotes available when an order was placed
+## 7. Check purchase costs across the new year
 
-For the ten latest purchase order lines from December 2022 through January 2023 with an eligible quote, which quotes had the most recent effective date at the time of ordering?
+**Buyer**
+
+> Did we pick up supplier price changes at the turn of the year? For December 2022 and January 2023 orders with approved quotes, I’d like each agreed unit cost beside the quote that took effect most recently by the order date. Include tied quotes so I can check which one we used.
 
 ```sql
 WITH quotes AS (
@@ -182,9 +196,6 @@ WITH quotes AS (
     SELECT p.order_id, l.line_no, p.ordered_on, p.currency, l.sku,
            l.unit_cost AS ordered_cost, q.quote_id, q.effective_from,
            q.unit_cost AS quoted_cost,
-           DENSE_RANK() OVER (
-               ORDER BY p.ordered_on DESC, p.order_id, l.line_no
-           ) AS line_position,
            RANK() OVER (
                PARTITION BY p.order_id, l.line_no ORDER BY q.effective_from DESC
            ) AS recency
@@ -198,15 +209,17 @@ WITH quotes AS (
 SELECT order_id, line_no, ordered_on, sku, currency, ordered_cost,
        quote_id, effective_from, quoted_cost
 FROM candidates
-WHERE line_position <= 10 AND recency = 1
-ORDER BY line_position, quote_id;
+WHERE recency = 1
+ORDER BY ordered_on DESC, order_id, line_no, quote_id;
 ```
 
-An eligible quote must already be effective and approved for the same supplier, SKU, and currency. Ranking lines separately from quotes keeps all tied candidates for the ten selected lines. The order line records the price the buyer actually agreed to.
+Only lines with a quote approved and effective by the order date for the same supplier, SKU and currency appear. `RANK` keeps ties on effective date. A matching cost alone cannot establish which quote the buyer used.
 
-## 8. Outstanding supplier payments at past month-ends
+## 8. Check the year-end cash plan
 
-At the end of each accounting period from October 2022 through January 2023, what USD amount remained unpaid on recorded supplier invoice schedules?
+**Treasury Manager**
+
+> I’m checking whether our year-end cash plan allowed enough for supplier payments. At each month-end from October 2022 through January 2023, how many scheduled USD installments still had a balance, and how much did we owe in total? Include installments that weren’t due yet.
 
 ```sql
 WITH balances AS (
@@ -229,11 +242,13 @@ GROUP BY period_id, starts_on
 ORDER BY starts_on, period_id;
 ```
 
-Only invoices and remittances dated before the next period enter the balance. Sum the remittances per schedule first so multiple payments cannot duplicate the amount due. An unpaid invoice may still be within its payment terms.
+Each month-end uses only invoices and payments dated before the next period. Adding payments per installment first keeps a partial payment from duplicating the original amount. Compare each balance with that month’s cash plan since an unpaid installment can carry into later months.
 
-## 9. Periods of known customer identity and loyalty tier
+## 9. Review a possible duplicate loyalty account
 
-For which intervals did an account have both a recorded customer mapping and a known loyalty tier, starting with the ten most recent intervals?
+**Data Governance Manager**
+
+> Should I combine the histories under loyalty number 4817? For each issuer, show me which customer held that number, what tier they had and the dates when we can establish both.
 
 ```sql
 WITH shared_intervals AS (
@@ -252,16 +267,17 @@ WITH shared_intervals AS (
 )
 SELECT source_id, customer_no, customer_id, tier_name, starts_at, ends_before
 FROM shared_intervals
-ORDER BY starts_at DESC, source_id, customer_no, customer_id, tier_name,
-         ends_before NULLS LAST
-LIMIT 10;
+WHERE customer_no = '4817'
+ORDER BY source_id, starts_at, customer_id, tier_name, ends_before NULLS LAST;
 ```
 
-The shared interval starts at the later start and stops at the earlier known end. If both records are open, the intersection remains open. Versions that only touch at a boundary have no time in common.
+An issuer’s customer link and tier apply together from the later start until the earlier end. A blank end means both remain open. Compare customer IDs across issuers during overlapping dates before treating two accounts as one shopper.
 
-## 10. Tier changes within a fixed group of accounts
+## 10. Plan next year’s loyalty benefits
 
-Among accounts with a known tier at the start of 2022 UTC, how many were in each combination of starting and ending tiers one year later?
+**Financial Planning and Analysis Manager**
+
+> I need a baseline for budgeting loyalty benefits as existing members move between tiers. For each issuer, take the accounts with one clear tier on January 1, 2022. How many went from each starting tier to each tier a year later, including any we can no longer place?
 
 ```sql
 WITH snapshots AS (
@@ -290,4 +306,4 @@ GROUP BY source_id, opening_tier, closing_tier
 ORDER BY source_id, opening_tier, closing_tier;
 ```
 
-The opening group includes only accounts with one active tier at the first instant. Accounts stay in that group even when the second snapshot lacks a unique tier. Equal opening and closing tiers can hide changes between the two snapshots.
+Both snapshots use midnight UTC on January 1. The opening group stays fixed, so a missing or overlapping tier a year later remains visible. An account in the same tier at both dates could still have changed tiers in between.

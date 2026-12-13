@@ -6,9 +6,11 @@ Skills include reconciling independent records, tracing quantities through sever
 
 [← Level 9](difficulty_9.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md)
 
-## 1. Check invoice quantities against signed receipts
+## 1. Check which supplier charges need a second look
 
-Which supplier invoice lines have support for every billed unit on the correct purchase line, without allocating the same receipt beyond its capacity?
+**Accounts Payable Manager**
+
+> Which invoice lines should I send back to receiving for a quantity check? Trace every billed unit to the right purchase line and a signed receipt. If two invoices draw on the same delivery, make sure we haven’t used more units than the dock counted.
 
 ```sql
 WITH allocations AS (
@@ -44,11 +46,13 @@ FROM checks
 ORDER BY overallocated DESC, wrong_line DESC, matches DESC, invoice_id, line_no;
 ```
 
-The window checks each receipt line across all invoices before the query switches to invoice lines. Two invoices can each appear fully matched while together claiming more units than the receiving team counted. The finding shows the first failed check.
+The window totals claims against each receipt line across all invoices. Two invoices claiming six units each against a delivery of ten would both need review. The result gives the first failed check per invoice line, and `supported` clears the quantity check only.
 
-## 2. Separate late payments from missing schedules
+## 2. Check the supplier payment scorecard
 
-By currency, how many supplier invoices have schedules that cover the bill, and how many of those had every installment paid in full by its due date?
+**Finance Director**
+
+> Before I publish our on-time payment figures, how many supplier invoices have a payment schedule that adds up to the bill? Of those, how many did we pay in full by every installment deadline? Break the figures out by currency.
 
 ```sql
 WITH billed AS (
@@ -91,11 +95,13 @@ GROUP BY currency, outcome
 ORDER BY currency, outcome;
 ```
 
-Add the groups beginning with “covered” to find invoices whose schedules equal the bill. Testing each installment separately prevents an early overpayment on one schedule from hiding a late payment on another. A short payment describes the records through the snapshot date.
+Add the groups starting with “covered” to find the eligible invoices. Each installment has its own deadline, so an early overpayment cannot hide a late payment elsewhere. A short balance at the end of the records might still be within terms.
 
-## 3. Trace a clearing difference to the till or the bank
+## 3. Trace store payments from the till to the bank
 
-For USD settlement batches, how much differs between the till and processor, and between the processor and bank?
+**Treasury Analyst**
+
+> I need to know where to start if a USD settlement batch doesn’t balance. For each batch, how much did the tills take after change, how much did the processor clear and how much reached the bank? Show the difference at each step and flag any missing deposit evidence.
 
 ```sql
 WITH tender_totals AS (
@@ -132,11 +138,13 @@ LEFT JOIN bank AS b ON b.batch_id = p.batch_id
 ORDER BY p.tender_count DESC, p.batch_id;
 ```
 
-A processor gap compares the linked tenders after change with the clearing items. A null bank gap means there was no comparable USD deposit. This comparison assumes each tender belongs to one batch. A tender split across batches would require allocating its till amount first.
+Read `processor_gap` first, then `bank_gap`. A null bank gap means there was no comparable USD deposit on file. The query counts each linked tender once per batch, so a tender spread over several batches would need its till amount allocated first.
 
-## 4. Check corrections against the next stock observation
+## 4. Decide whether to revisit signed stock corrections
 
-After a supervisor signed a count adjustment, did the first subsequent availability record for that bin and lot support the original count, the corrected count or neither?
+**Inventory Control Supervisor**
+
+> Should I ask the team for another count after a supervisor approves a correction? How often did the next availability reading for that bin and lot agree with the original count, the corrected count or both? Show me how many we couldn’t confirm either way.
 
 ```sql
 WITH signed AS (
@@ -178,11 +186,13 @@ GROUP BY agrees_with
 ORDER BY agrees_with;
 ```
 
-The first later observation supplies a check from another process. Available units can differ from a physical count because of a hold or an intervening movement. A disagreement warrants investigation before reversing a signed correction.
+The first observation after signoff gives each correction one comparison. Separate a missing observation from a count that matches neither figure. A hold or stock movement can change availability after the count, so investigate those events before reversing a correction.
 
-## 5. Trace a receiving discrepancy into storage
+## 5. Choose the count to use when raising a supplier claim
 
-Where a receiving inspection recorded a count variance, do the signed receipt and putaway quantities support the first count or the accepted quantity?
+**Receiving Manager**
+
+> When the dock team revises a count, I need to know which figure we can defend in a supplier claim. How often do the signed receipt and the units put into storage back the first count or the accepted count? How many units did the revisions add or remove overall in each group?
 
 ```sql
 WITH receipt_lots AS (
@@ -222,11 +232,13 @@ GROUP BY finding
 ORDER BY finding;
 ```
 
-A putaway record identifies a receipt and lot. Several bins can hold portions of that lot. If the same lot spans several lines of one receipt, the bin totals alone cannot settle which quantity belonged to an individual line.
+Sum putaway quantities across bins for each receipt and lot. When several receipt lines share the lot, the storage total cannot resolve an individual line. A positive `net_units_changed` means the accepted counts added units overall, even if some revisions went the other way.
 
-## 6. Verify the physical effect of a return decision
+## 6. Check that restocked returns reach inventory
 
-For return lines marked for restocking, how many have confirmed stock movements that restore the returned quantity at the counter location?
+**Returns Desk Supervisor**
+
+> Can I rely on a restock decision to update stock at the returns counter? For store and web purchases separately, how many lines marked for restocking have a confirmed movement for the full quantity at that location? Separate quantity differences from cases where we can’t find a matching movement.
 
 ```sql
 WITH decisions AS (
@@ -269,11 +281,13 @@ GROUP BY origin
 ORDER BY origin;
 ```
 
-A disposition records an intention. The confirmation identifies a movement, and the signed quantity shows its effect on stock. Counting each movement ID once prevents repeated confirmations from overstating the units restored.
+Count each confirmed movement once, even if several confirmations refer to it. The signed quantity shows the change to inventory. A line with no matching movement may lack confirmation or have a movement at another site, so check both before adjusting stock.
 
-## 7. Compare two monthly refund reports
+## 7. Explain why monthly refund reports differ
 
-For store returns tied to one original trading date and one refund posting period, which months change most when finance assigns the refund to the original sale month?
+**FP&A Analyst**
+
+> I’m explaining the gap between our 2025 trading report and the ledger. For store purchases, how much would each month’s refunds change if we assigned them to the month of sale instead of the month finance posted them? Show the largest shifts first and keep currencies separate.
 
 ```sql
 WITH original_sales AS (
@@ -309,16 +323,22 @@ reports AS (
 SELECT currency, period_id, SUM(by_sale) AS sale_basis, SUM(by_posting) AS posting_basis,
        SUM(by_sale) - SUM(by_posting) AS period_shift
 FROM reports
+WHERE period_id IN (
+    SELECT period_id
+    FROM accounting_period
+    WHERE starts_on >= '2025-01-01' AND starts_on < '2026-01-01'
+)
 GROUP BY currency, period_id
-ORDER BY ABS(SUM(by_sale) - SUM(by_posting)) DESC, currency, period_id
-LIMIT 12;
+ORDER BY ABS(SUM(by_sale) - SUM(by_posting)) DESC, currency, period_id;
 ```
 
-`MATERIALIZED` builds the eligible refund list once for both reports. A positive shift puts more refunds in the month under the sale-date policy. Each refund enters both reports once, so shifts should sum to zero within each currency across the full history. The displayed twelve rows need not balance.
+Both reports use refunds tied to one original trading date and one posting period. Assign each refund to both periods before filtering to 2025. A December 2024 sale refunded in January 2025 then contributes only to the January posting total. A positive shift puts more refund value in that month under the sale-date policy.
 
-## 8. Distinguish a posted refund from a confirmed payout
+## 8. Decide when support can confirm a refund
 
-How much refund value has both a matching journal credit and a matching payment settlement, and how much has only partial evidence?
+**Operational Risk Manager**
+
+> Can I let support tell shoppers they’ve been paid as soon as finance posts a refund? Show me the count and value of refunds by currency where both the books and payment settlements confirm the amount. Break out cases where either record is missing or the amounts disagree.
 
 ```sql
 WITH journals AS (
@@ -354,11 +374,13 @@ GROUP BY currency, journal_check, payment_check
 ORDER BY currency, journal_check, payment_check;
 ```
 
-The journal check uses the accounts that clear customer payments. The second check follows payment instructions to settlement records. Missing settlement history leaves the payout unverified even when finance posted the full amount.
+Check the journal credit and payment settlement separately against the refund amount. Start with `credit matches` and `no settlement record` to see the value that a posting alone would leave unverified. A missing settlement record cannot tell us whether the shopper received the money.
 
-## 9. Locate the first break in the packing process
+## 9. Decide which warehouse team should investigate
 
-For shipment lines with picking instructions, how often do confirmed picks, packed units and dispatched units agree with the requested quantity at the shipping site?
+**Fulfillment Center Manager**
+
+> Help me route quantity checks to the right team at each shipping site. For shipment lines with picking instructions there, how often do the requested, picked, packed and dispatched quantities all agree? Where they don’t, count the line against the first stage that’s missing a record or shows a different quantity.
 
 ```sql
 WITH picked AS (
@@ -403,11 +425,13 @@ GROUP BY site, finding
 ORDER BY site, finding;
 ```
 
-A shipment line can span several tasks and packages. Summing the two streams separately preserves the requested quantity. Each line with tasks at the shipping site gets one label for the earliest stage that lacks support or disagrees.
+A shipment line can span several tasks and packages. Total picks and packed units separately to avoid repeating a pick for every package. The first failed check identifies where to start investigating, even when a later stage also has a discrepancy.
 
-## 10. Decide when a web order line is complete
+## 10. Set a rule for closing web order lines
 
-How many web order lines look complete from dispatch and pickup records, and how many also have a signed delivery or a matching stock issue for every unit?
+**E-commerce Operations Manager**
+
+> I’m deciding whether to close an order line once we’ve dispatched it or the shopper has collected it. How many web order lines account for every unit that way? How many would still qualify if we required signed delivery for shipped items and a matching stock deduction for each pickup?
 
 ```sql
 WITH signed_packages AS (
@@ -458,4 +482,4 @@ GROUP BY outcome
 ORDER BY outcome;
 ```
 
-Both “complete” groups satisfy the operational definition. The stricter one requires every shipment line to have matching signed package quantities and every pickup to have a matching issue at the right location for the right SKU. A reservation alone contributes no units. Missing delivery evidence leaves receipt by the shopper uncertain.
+Add both “complete” groups for the first rule. The stricter rule counts only lines with signed package quantities covering every shipment and stock deductions for the right SKU and pickup site. A reservation alone contributes no units, and missing proof leaves delivery uncertain.

@@ -6,39 +6,45 @@ Skills include outer joins, composite keys, correlated subqueries, `EXISTS` and 
 
 [← Level 4](difficulty_4.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 6 →](difficulty_6.md)
 
-## 1. Supplier site counts
+## 1. Flag suppliers with no alternate dispatch site on file
 
-Which ten suppliers have the fewest sites on file, including suppliers with no recorded sites?
+**Enterprise Risk Manager**
+
+> If a dispatch site closes, which suppliers should I call to confirm they can ship from somewhere else? Show me everyone with fewer than two sites on file, starting with those whose shipping location we don’t know.
 
 ```sql
 SELECT s.supplier_id, s.supplier_name, COUNT(t.site_id) AS recorded_sites
 FROM supplier AS s
 LEFT JOIN supplier_site AS t ON t.supplier_id = s.supplier_id
 GROUP BY s.supplier_id, s.supplier_name
-ORDER BY recorded_sites, s.supplier_id
-LIMIT 10;
+HAVING COUNT(t.site_id) < 2
+ORDER BY recorded_sites, s.supplier_name, s.supplier_id;
 ```
 
-The left join keeps every supplier. Counting the site ID gives zero for an unmatched supplier because the ID is null in that row.
+The left join keeps suppliers with no recorded site. `COUNT(t.site_id)` gives them a count of zero because it skips nulls. The directory can identify gaps in our records, but only a follow-up can establish a supplier’s backup capacity.
 
-## 2. Missing material details
+## 2. Fill gaps in the tea towel descriptions
 
-Which products have no recorded material components, starting with the first ten by name?
+**Merchandising Manager**
+
+> The copywriters need fabric details for the tea towel listings. Can you send me the names and SKUs of any tea towels with no materials on file so I can ask the buyers?
 
 ```sql
 SELECT p.sku, p.product_name
 FROM product AS p
 LEFT JOIN product_material_component AS c ON c.sku = p.sku
-WHERE c.sku IS NULL
-ORDER BY p.product_name, p.sku
-LIMIT 10;
+WHERE LOWER(p.product_name) LIKE '%tea towel%'
+  AND c.sku IS NULL
+ORDER BY p.product_name, p.sku;
 ```
 
-A matched component always carries a SKU. Testing for a null SKU on the component side isolates gaps in the product documentation.
+The search looks for “tea towel” in the product name. A null SKU on the component side of the join means no materials were recorded. A partial list of materials would pass this check.
 
-## 3. Stock coverage on a single day
+## 3. Check coverage before comparing stores
 
-Of the stores that had opened by June 30, 2012, which ten have the fewest SKU observations at that day's close?
+**Data Analyst**
+
+> I’m rebuilding the June 2012 stock report. Before I compare stores, how many SKUs had a closing balance at each store on June 30? Include every store that had opened by then and show when its nightly feed began.
 
 ```sql
 SELECT l.location_id, l.location_name, l.stock_feed_from,
@@ -50,15 +56,16 @@ LEFT JOIN store_inventory_daily AS d
 WHERE l.location_type = 'store'
   AND l.opened_on <= '2012-06-30'
 GROUP BY l.location_id, l.location_name, l.stock_feed_from
-ORDER BY observed_skus, l.location_id
-LIMIT 10;
+ORDER BY observed_skus, l.location_id;
 ```
 
-The date condition belongs in the join so stores without a closing record remain visible. A count of zero describes missing observations. The feed start date helps explain coverage.
+Keeping the date condition in the join preserves stores with no matching close. Zero observed SKUs means we have no balances for that day. Check the feed start date before treating a gap as a missed transmission.
 
-## 4. Account and membership dates
+## 4. Choose the date for a loyalty welcome message
 
-When did the ten newest loyalty memberships begin, and when did their source systems open the associated accounts?
+**Marketing Analyst**
+
+> Our welcome message should go out when someone joins the rewards program. I want to check whether using the account opening date would send it too early. Can I see both dates for each membership?
 
 ```sql
 SELECT m.program_id, a.source_id, a.customer_no,
@@ -67,15 +74,16 @@ FROM loyalty_membership AS m
 JOIN customer_account AS a
   ON a.source_id = m.source_id
  AND a.customer_no = m.customer_no
-ORDER BY m.joined_on DESC, m.program_id, a.source_id, a.customer_no
-LIMIT 10;
+ORDER BY m.program_id, m.joined_on, a.source_id, a.customer_no;
 ```
 
-The source and local customer number together identify the account. An account opening and a program enrollment are separate events.
+Two systems can issue the same customer number. Matching on both source and number puts the right account beside each enrollment. Even if the dates coincide in these records, `joined_on` directly records the event the campaign targets.
 
-## 5. Prices from the same book version
+## 5. Check till prices against the store’s price list
 
-For the ten most recent sale lines with recorded price references, what unit price did the till use and what did the price book list?
+**Store Manager**
+
+> I’m reviewing January 2023 pricing at store 3000. Where we saved the price list reference, can you put the till price and the listed unit price side by side? I need the receipt details to follow up on any differences.
 
 ```sql
 SELECT s.trading_date, s.source_id, s.store_id, s.till_no,
@@ -86,16 +94,18 @@ JOIN price_book_item AS i
  AND i.sku = s.sku
 JOIN price_book_version AS v ON v.version_id = i.version_id
 JOIN price_book AS b ON b.price_book_id = v.price_book_id
-ORDER BY s.trading_date DESC, s.source_id, s.store_id,
-         s.till_no, s.receipt_no, s.line_no
-LIMIT 10;
+WHERE s.store_id = 3000
+  AND s.trading_date >= '2023-01-01' AND s.trading_date < '2023-02-01'
+ORDER BY s.trading_date, s.source_id, s.till_no, s.receipt_no, s.line_no;
 ```
 
-The recorded version selects the relevant price list. Adding the SKU selects the product within it. Both prices describe one unit.
+The saved version selects a price list and the SKU finds the item within it. This compares prices for one unit. Whether the till used the right version for the store on that date is a separate check.
 
-## 6. Cash payments and change
+## 6. Pick cash transactions for a till review
 
-Which ten cash payments on US dollar receipts required the most change in December 2025?
+**Regional Operations Manager**
+
+> I have time to walk through ten holiday transactions with the store supervisors. Which cash payments on US dollar receipts involved the most change in December 2025? Give me enough detail to find each payment at the till.
 
 ```sql
 SELECT t.source_id, t.store_id, t.till_no, t.trading_date, t.receipt_no,
@@ -114,14 +124,17 @@ ORDER BY t.change_amount DESC, t.source_id, t.store_id, t.till_no,
 LIMIT 10;
 ```
 
-The five receipt fields identify the header that supplies the currency. The tender number distinguishes individual payments on the same receipt.
+The full receipt key retrieves the currency even when stores reuse receipt numbers. The tender number distinguishes separate payments on one receipt. The ranking selects examples for review without implying the cashier made an error.
 
-## 7. Above-average points awards
+## 7. Trace large loyalty awards to receipts
 
-What are the ten largest points awards that exceeded their own program's average?
+**Internal Auditor**
+
+> I’m checking whether unusually large points awards agree with the purchases behind them. Can you pull the ten largest awards that exceeded their own program’s average and include the receipt details?
 
 ```sql
-SELECT a.award_id, p.program_name, a.trading_date, a.points
+SELECT a.award_id, p.program_name, a.points, a.source_id,
+       a.store_id, a.till_no, a.trading_date, a.receipt_no
 FROM loyalty_points_award AS a
 JOIN loyalty_program AS p ON p.program_id = a.program_id
 WHERE a.points > (
@@ -133,11 +146,13 @@ ORDER BY a.points DESC, a.award_id
 LIMIT 10;
 ```
 
-The subquery uses the outer award's program ID to select its comparison group. Each program gets its own threshold.
+The correlated subquery computes the average for the award’s own program. The final ranking spans all qualifying awards, so one program could fill the entire sample. The receipt fields let the auditor check the underlying sale.
 
-## 8. Suppliers with approved sites
+## 8. Build a supplier shortlist for Newark pickups
 
-Which suppliers have an approved site in Newark, starting with the first ten by name?
+**Procurement Manager**
+
+> We’re planning our US pickup routes. Which suppliers have we approved for dispatch from Newark? I’d like one entry per supplier so I can call each one to check availability.
 
 ```sql
 SELECT s.supplier_id, s.supplier_name
@@ -147,17 +162,19 @@ WHERE EXISTS (
     FROM supplier_site AS t
     JOIN supplier_qualification AS q ON q.site_id = t.site_id
     WHERE t.supplier_id = s.supplier_id
-      AND t.city = 'Newark' AND q.outcome = 'approved'
+      AND t.country_code = 'US' AND t.city = 'Newark'
+      AND q.outcome = 'approved'
 )
-ORDER BY s.supplier_name, s.supplier_id
-LIMIT 10;
+ORDER BY s.supplier_name, s.supplier_id;
 ```
 
-One qualifying site is enough for `EXISTS`. A supplier with several approved sites in the city still appears once.
+One qualifying site is enough for `EXISTS`, so repeated approvals cannot duplicate a supplier. Confirm that the site is still approved and can handle the pickup before booking a truck.
 
-## 9. Orders without checkout details
+## 9. Recover missing details for the web sales report
 
-What were the first ten web orders in January 2023 without a linked checkout record?
+**E-commerce Manager**
+
+> I need to break January 2023 orders down by the device shoppers used. Which orders have no checkout record? Send me the order IDs, times and source so the web team can try to recover the details.
 
 ```sql
 SELECT o.web_order_id, o.placed_at, o.source_id
@@ -169,25 +186,27 @@ WHERE o.placed_at >= '2023-01-01T00:00:00.000000Z'
       FROM web_checkout AS c
       WHERE c.web_order_id = o.web_order_id
   )
-ORDER BY o.placed_at, o.web_order_id
-LIMIT 10;
+ORDER BY o.placed_at, o.web_order_id;
 ```
 
-The order itself establishes that a purchase was placed. Without a matching checkout record, its checkout device remains unknown.
+`NOT EXISTS` keeps an order only when the checkout search returns no match. These orders still belong in the sales report. Keep their device unknown unless the web team can recover it.
 
-## 10. Invoice frequency
+## 10. Estimate the work for a supplier invoice review
 
-How many suppliers share each observed invoice count?
+**Accounts Payable Manager**
+
+> I’m deciding whether to check every 2022 invoice or start with one per supplier. How many suppliers billed us once that year, how many billed us twice, and so on?
 
 ```sql
 SELECT bills.invoice_count, COUNT(*) AS suppliers
 FROM (
     SELECT supplier_id, COUNT(*) AS invoice_count
     FROM supplier_invoice
+    WHERE invoice_on >= '2022-01-01' AND invoice_on < '2023-01-01'
     GROUP BY supplier_id
 ) AS bills
 GROUP BY bills.invoice_count
 ORDER BY bills.invoice_count;
 ```
 
-The inner query gives one row per supplier with invoices. The outer query counts suppliers at each observed invoice count.
+The inner query counts 2022 invoices per supplier. The outer query groups suppliers with the same count. Sum the supplier counts for the smaller review, or multiply each by its invoice count before adding to get the full workload.

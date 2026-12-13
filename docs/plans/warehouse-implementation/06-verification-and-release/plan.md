@@ -52,3 +52,9 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-12 · 06.3–06.4.** Keep the [ten levels of worked SQL](../../../examples/difficulty_1.md) in the repository, separate from the analyst archives and the fixed kettle tutorial. Each level pairs ten retail questions with independent read-only queries and explanations. Check the Markdown links, run the examples on the eight retained loads and compare results across engines after accounting for storage units and date formats. Repeat those checks when the examples or their source tables change.
 
 **2026-12-13 · 06.4–06.5.** The [project overview](../../../../README.md) now explains how teams can test schema understanding and the ability to infer business rules from records. The analyst archives and release handoff are unchanged.
+
+**2026-12-13 · 06.3–06.4.** The [README](../../../../README.md) describes the range of documented scenarios and links to the worked SQL examples separately. A single business rule can figure in several queries. The examples remain outside the analyst archives.
+
+**2026-12-13 · 06.3–06.4.** Each [worked SQL level](../../../examples/difficulty_1.md) pairs five corporate requests with five from retail operations. Give each requester a job title, a decision and a first-person question. Check that the query covers the requested dates, quantities and population, that any limit serves the decision, and that the explanation distinguishes what the records establish from what needs follow-up. Keep the ten levels independent of the fixed tutorial and analyst archives.
+
+**2026-12-13 · 06.3–06.4.** The [README examples](../../../../README.md#why-ddl-alone-is-insufficient) use the full history of the 1.2.0 small profile. Check the dispatch comparison against the original order lines and the refund groups against the register in both datasets on both engines. Keep missing settlement evidence distinct from a failed payment.

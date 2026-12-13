@@ -6,9 +6,11 @@ Skills include grouping before joins, matching historical identifiers, measuring
 
 [← Level 8](difficulty_8.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 10 →](difficulty_10.md)
 
-## 1. Measure the effect of splitting a shipment
+## 1. Validate web sales on the dispatch dashboard
 
-How much web merchandise value would an inner join to dispatch lines add or lose if each joined row contributed the full sale amount?
+**Business Intelligence Analyst**
+
+> I’m checking the dispatch dashboard before the executive review. If we count the full value of an order line each time it ships, how much web merchandise value would we count more than once? Show me separately what we’d miss on lines with no dispatch, by currency.
 
 ```sql
 WITH dispatches AS (
@@ -33,11 +35,13 @@ GROUP BY currency, copies
 ORDER BY currency, copies;
 ```
 
-Each order line contributes once to the original value. Zero matches would drop it from the inner join, one would preserve it and several would repeat it. Grouping by the number of matches keeps losses and overcounts from cancelling out.
+Compare the original value with the value after an inner join to dispatch lines. Zero matches produce a negative difference. Multiple matches produce an overcount. Keeping those groups separate shows what a single net difference could hide.
 
-## 2. Count shoppers across channels
+## 2. Avoid counting the same shopper in two audiences
 
-Among customers with a valid account mapping at purchase time, how many shopped only in stores, only online or in both channels during 2024 UTC?
+**Marketing Director**
+
+> For a campaign aimed at 2024 shoppers, I want to budget for one contact per person even if they have several accounts. How many customers could we identify as shopping only in stores, only online or in both places?
 
 ```sql
 WITH purchases AS (
@@ -66,11 +70,13 @@ GROUP BY used_store, used_web
 ORDER BY used_store DESC, used_web DESC;
 ```
 
-A pair of ones identifies customers who used both channels. Repeated purchases and multiple local accounts collapse to one customer. Purchases without a matching identity cannot establish cross-channel activity.
+A purchase counts only when the account links to a customer at the time of the transaction in 2024 UTC. Two flags of one mean the same person used both channels. These counts estimate audience size from identifiable purchases and say nothing about permission to contact shoppers.
 
-## 3. Test whether promotion codes identify discounts
+## 3. Check whether promotion codes capture discounts
 
-For original-chain sales from 2009 through 2012, how often did a positive discount appear under each possible state of the promotion field?
+**Marketing Analyst**
+
+> If I use named promotions to rebuild the original chain’s discount history for 2009 through 2012, how many discounted sale lines will I miss? Separate blank codes, an explicit “none” and cases with no promotion record.
 
 ```sql
 WITH observations AS (
@@ -94,11 +100,13 @@ GROUP BY field_state
 ORDER BY field_state;
 ```
 
-Check for a missing joined line before examining its code. The three discount counts should add up to the line count in each group. A discount alone cannot identify which campaign funded it.
+The left join keeps lines without a promotion record separate from lines with a blank code. Add the `discounted` counts outside the named group to measure what a code-based report would miss. A discount alone cannot identify the campaign that funded it.
 
-## 4. Check month-end stock against nightly balances
+## 4. Decide where to check the stock counts
 
-For each store, how many monthly counts preceded its nightly feed, lacked a matching close or disagreed with the same day's close?
+**Regional Inventory Supervisor**
+
+> Which stores should I call about discrepancies in their month-end counts, and which should I ask for missing files? Show how often each store’s counts differed from that night’s balances and the biggest gap in units. Keep missing closes separate from counts taken before nightly reporting began.
 
 ```sql
 WITH comparisons AS (
@@ -122,11 +130,13 @@ GROUP BY store_id, outcome
 ORDER BY store_id, outcome;
 ```
 
-A missing close leaves the difference unknown. A zero gap requires two observed quantities. This comparison uses one date at a time because adding successive closing balances would count the same stock repeatedly.
+Each comparison covers one store, SKU and count date. Read the largest absolute gap in the `disagree` group to size the discrepancy. A missing close leaves the difference unknown, while an observed difference of zero means the two records agree.
 
-## 5. Follow partial deliveries to completion
+## 5. Check when a purchase line can be closed
 
-For closed purchase lines received on several occasions, how many units were still due after the first arrival and after the last?
+**Receiving Supervisor**
+
+> I’m updating the dock team’s instructions for deliveries that arrive in parts. On closed purchase lines with more than one arrival at the destination, how many units were still due after the first delivery? Did the last delivery bring each line up to the quantity we ordered?
 
 ```sql
 WITH arrivals AS (
@@ -157,11 +167,13 @@ HAVING COUNT(*) > 1
 ORDER BY l.order_id, l.line_no;
 ```
 
-The receiving team can record several lots at one instant. Combining those lots first prevents an arbitrary tie from deciding what arrived first. A negative final balance indicates receipts above the ordered quantity.
+Combine lots received at the destination at the same time before ranking arrivals. A positive final balance means the line closed short, zero means it arrived in full and a negative balance means the team received extra units.
 
-## 6. Compare checkout selections with order quantities
+## 6. Check that checkout preserves item quantities
 
-On web orders with exactly one recorded checkout, which order and SKU combinations have the largest differences between selected and ordered units?
+**E-commerce Operations Manager**
+
+> When a shopper questions an order quantity, should I have the support team check the original basket? For web orders with a single recorded checkout, compare the units selected with the units on the final order for each SKU. Put the biggest differences first.
 
 ```sql
 WITH eligible AS (
@@ -181,22 +193,25 @@ SELECT web_order_id, sku, SUM(selected) AS selected_units,
        SUM(ordered) AS ordered_units, SUM(ordered) - SUM(selected) AS change_units
 FROM activity
 GROUP BY web_order_id, sku
-ORDER BY ABS(SUM(ordered) - SUM(selected)) DESC, web_order_id, sku
-LIMIT 15;
+ORDER BY ABS(SUM(ordered) - SUM(selected)) DESC, web_order_id, sku;
 ```
 
-The two systems can number their lines independently. Stacking quantities by order and SKU keeps items that appear on only one side. If the largest absolute difference is zero, all compared totals agree.
+Checkout and order lines can have different numbers. `UNION ALL` preserves items found on just one side before totaling by order and SKU. A positive change means the order has more units than the basket. If the first difference is zero, all compared quantities agree.
 
-## 7. Look for offsetting journal errors
+## 7. Check for journal errors that cancel out
 
-Which ten accounting periods and currencies have the largest total absolute imbalance across individual journal entries?
+**Internal Auditor**
+
+> A month can balance even if individual journal entries don’t. To help me choose which months of 2025 to audit, how many entries were empty or out of balance each month? Show the size of the differences before and after they offset each other, by currency.
 
 ```sql
 WITH balances AS (
     SELECT e.period_id, e.currency, e.entry_id, COUNT(l.line_no) AS line_count,
            SUM(l.debit_amount - l.credit_amount) AS balance
     FROM ledger_entry AS e
+    JOIN accounting_period AS p ON p.period_id = e.period_id
     LEFT JOIN ledger_line AS l ON l.entry_id = e.entry_id
+    WHERE p.starts_on >= '2025-01-01' AND p.starts_on < '2026-01-01'
     GROUP BY e.period_id, e.currency, e.entry_id
 )
 SELECT period_id, currency, COUNT(*) AS entries,
@@ -206,15 +221,16 @@ SELECT period_id, currency, COUNT(*) AS entries,
        SUM(ABS(balance)) AS absolute_difference
 FROM balances
 GROUP BY period_id, currency
-ORDER BY absolute_difference DESC NULLS LAST, period_id, currency
-LIMIT 10;
+ORDER BY absolute_difference DESC NULLS LAST, period_id, currency;
 ```
 
-Two entries can be out of balance in opposite directions. Taking the absolute value per entry exposes both errors. Empty entries need a separate count because their balance is unknown.
+Balance each entry first. A $20 debit excess on one entry and a $20 credit excess on another give a net difference of zero and an absolute difference of $40. Check empty entries separately because there are no amounts to compare.
 
-## 8. Find products bought together
+## 8. Shortlist products for a shared display
 
-Which ten pairs of different SKUs appeared on the most store receipts in 2025?
+**Visual Merchandiser**
+
+> I’m choosing product pairs to try on the same display. Which ten pairs of different SKUs did shoppers buy together most often in stores in 2025? Count each basket once for a pair, even if someone bought several of either item.
 
 ```sql
 WITH basket AS (
@@ -236,11 +252,13 @@ ORDER BY receipts DESC, first_sku, second_sku
 LIMIT 10;
 ```
 
-Each mapped SKU appears once per receipt even if the customer bought several units. Ordering the pair by SKU prevents counting both A with B and B with A.
+Keep one row per mapped SKU on each receipt, then pair it with higher SKU codes on the same receipt. That counts each combination once. Frequent pairings suggest candidates for a display test, though a popular item can appear in many pairs simply because it sells often.
 
-## 9. Separate payment splits from basket size
+## 9. Reconcile split payments to basket totals
 
-How much did stores collect before tax in April 2018, grouped by currency, number of sale lines and number of tenders per receipt?
+**Financial Controller**
+
+> Can you give me an independent total for checking how the April 2018 store report treats split payments? For each currency, show receipt counts and collections before tax by the number of item lines and payments on each receipt.
 
 ```sql
 WITH components AS (
@@ -274,11 +292,13 @@ GROUP BY currency, item_lines, tenders
 ORDER BY currency, item_lines, tenders;
 ```
 
-Stacking the three types of record lets each tender and tax component affect the total just once. The sale lines supply the basket size. Only receipts with all three types qualify, and later refunds fall outside this measure.
+Rebuild each receipt from item lines, payments after change and tax amounts before grouping receipts by basket size and payment count. Each payment and tax component enters once. Compare the report on the same basis using only receipts with all three records and excluding later refunds.
 
-## 10. Attribute returns to products sold
+## 10. Choose products for a returns review
 
-Among SKUs with at least 20 units sold in stores in 2024, which ten had the highest fraction of those units returned by the end of the warehouse history?
+**Category Buyer**
+
+> I want ten products to discuss with suppliers before we renew the range. Of the units sold in stores in 2024, which SKUs had the highest percentage returned by the end of 2025? Leave out products with fewer than 20 units sold so a single return on a slow seller doesn’t dominate the list.
 
 ```sql
 WITH returns_by_line AS (
@@ -312,4 +332,4 @@ ORDER BY returned_percent DESC, sku
 LIMIT 10;
 ```
 
-The sale date defines the group, so a later return still counts against the original sale. Combining returns before the join keeps a second return from duplicating the original quantity. The percentage reflects recorded returns through 2025.
+Sum returns against each original sale line before joining so a second return cannot inflate the units sold. This keeps 2025 returns of 2024 purchases in the percentage. Ask suppliers about the reasons for returns before drawing conclusions about product quality.

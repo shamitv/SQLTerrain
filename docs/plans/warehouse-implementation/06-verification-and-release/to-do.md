@@ -17,3 +17,9 @@ The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) r
 **2026-12-12 · 06.3–06.4.** Verified all 100 worked queries from [Level 1](../../../examples/difficulty_1.md) through [Level 10](../../../examples/difficulty_10.md) on both engines, profiles and variants. All eight analyst archives still match the release manifest. Recheck the examples alongside the next catalog change.
 
 **2026-12-13 · 06.4–06.5.** Checked the README introduction against the 1.2.0 release handoff. Recheck the table count when the catalog changes.
+
+**2026-12-13 · 06.3–06.4.** Verified the README counts for documented scenarios and worked queries. Recheck them when the scenario register, expansion cases or example set changes.
+
+**2026-12-13 · 06.3–06.4.** Reviewed all 100 staff requests against their queries and interpretations. Confirmed five corporate and five operational requests per level, 38 working links and matching results for all 400 cross-engine comparisons. Repeat the role, scope and database checks when examples or source tables change.
+
+**2026-12-13 · 06.3–06.4.** Verified the README amounts, counts and links for the [dispatch dashboard](../../../examples/difficulty_9.md#1-validate-web-sales-on-the-dispatch-dashboard) and [refund confirmations](../../../examples/difficulty_10.md#8-decide-when-support-can-confirm-a-refund). Recheck the figures and section links when these queries, headings or release inputs change.

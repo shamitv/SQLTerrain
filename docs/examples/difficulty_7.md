@@ -6,9 +6,11 @@ Skills include ranking ties, tracing events, choosing window frames, and groupin
 
 [← Level 6](difficulty_6.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 8 →](difficulty_8.md)
 
-## 1. Most ordered products by destination
+## 1. Choose items for a replenishment review
 
-Which three SKUs did buyers order in the largest quantities for each destination from 1000 through 1003 in 2025?
+**Replenishment Manager**
+
+> I’m reviewing reorder settings at stores 1000 through 1003. For each store, which three SKUs accounted for the most units on our 2025 purchase orders?
 
 ```sql
 WITH demand AS (
@@ -31,11 +33,13 @@ WHERE position_no <= 3
 ORDER BY destination_id, position_no;
 ```
 
-Sum the order lines for each destination and SKU before ranking. The SKU breaks ties so each destination gets at most three rows.
+Sum the units for each destination and SKU before ranking. The SKU breaks ties for the three review slots. This ranks what buyers ordered, which can differ from what arrived or sold.
 
-## 2. Busiest stores within each till system
+## 2. Pick busy stores for a till software trial
 
-Which stores had the highest receipt count in each source system in 2025, including all ties?
+**Director of Retail Systems**
+
+> I want to test the next software release in a busy store on each till system. Which stores issued the most receipts on each system in 2025? If several tied for first, I’d like to see them all.
 
 ```sql
 WITH counts AS (
@@ -56,11 +60,13 @@ WHERE receipt_rank = 1
 ORDER BY source_id, store_id;
 ```
 
-Each receipt header counts once regardless of basket size. Ranking on receipt count alone gives all leaders rank one, even when several stores share the lead.
+Each receipt header counts once regardless of basket size. `DENSE_RANK` uses only the count, so stores with the same volume share first place. To plan a peak-load test, the team would still need the busiest hours.
 
-## 3. Changes in parcel status
+## 3. Choose when to send tracking updates
 
-Which pairs of successive parcel statuses appear in the tracking history, and how often does each transition occur?
+**Customer Service Manager**
+
+> I want to avoid sending duplicate delivery updates. Which parcel statuses follow one another, how often does each sequence occur and how many distinct parcels does it affect?
 
 ```sql
 WITH scans AS (
@@ -78,11 +84,13 @@ GROUP BY status_code, next_status
 ORDER BY transitions DESC, status_code, next_status;
 ```
 
-The final scan for each parcel has no following status. A parcel can make the same transition more than once, so the transition count can exceed the parcel count.
+`LEAD` pairs each scan with the next one on that parcel. If the transition count exceeds the parcel count, a rule that sends an email on every occurrence could notify the same shopper twice for one parcel.
 
-## 4. First repeat web purchases of the year
+## 4. Exclude repeat buyers from a follow-up email
 
-Which ten identified accounts placed their second web order of 2025 earliest, and when had they placed their first order that year?
+**Marketing Analyst**
+
+> I’m testing a follow-up email for accounts that placed just one web order in January. Using January 2025, which accounts should I exclude because they ordered again that month? Show me when their first two orders came in.
 
 ```sql
 WITH purchases AS (
@@ -92,7 +100,7 @@ WITH purchases AS (
     FROM web_order
     WHERE customer_no IS NOT NULL
       AND placed_at >= '2025-01-01T00:00:00.000000Z'
-      AND placed_at < '2026-01-01T00:00:00.000000Z'
+      AND placed_at < '2025-02-01T00:00:00.000000Z'
     WINDOW history AS (
         PARTITION BY customer_source_id, customer_no
         ORDER BY placed_at, web_order_id
@@ -102,15 +110,16 @@ SELECT customer_source_id, customer_no, prior_order_at AS first_order_at,
        placed_at AS second_order_at, web_order_id AS second_order_id
 FROM purchases
 WHERE order_no = 2
-ORDER BY placed_at, web_order_id
-LIMIT 10;
+ORDER BY placed_at, web_order_id;
 ```
 
-Both functions use the same account and order sequence. The date filter runs before the window, so the first purchase here can belong to an established customer.
+The January filter runs before the window. `ROW_NUMBER` selects each account’s second January order and `LAG` supplies the first order time. Even an account with five orders appears only once on the exclusion list.
 
-## 5. Largest falls between observed closes
+## 5. Choose stock drops to investigate
 
-At store 1000, which ten pairs of successive observations in 2025 show the largest drops in on-hand units for a SKU?
+**Store Manager**
+
+> My team at store 1000 can investigate ten stock drops from 2025. Which items had the biggest falls between recorded closes? I need both dates and quantities so we can pull the right movement records.
 
 ```sql
 WITH closes AS (
@@ -130,11 +139,13 @@ ORDER BY drop_in_units DESC, trading_date, sku
 LIMIT 10;
 ```
 
-Check both dates before treating a drop as a one-day change. Sales, deliveries, and other events can all affect the difference between two closes.
+`LAG` finds the previous recorded close for that SKU. Compare the dates before calling a drop a one-day change. Sales, deliveries and other movements can all affect the difference, so a drop alone cannot establish stock loss.
 
-## 6. Cumulative changes within a stock lot
+## 6. Trace stock movements through the January close
 
-How did the first 15 movements at location 1000 in 2025 change the running total for each lot since the start of the year?
+**Stock Control Supervisor**
+
+> I’m checking the January 2025 count sheets for store 1000 against our movement log. Can you list each lot’s movements in time order and show the running change in units after each one?
 
 ```sql
 SELECT lot_id, occurred_at, movement_id, quantity_delta,
@@ -142,20 +153,21 @@ SELECT lot_id, occurred_at, movement_id, quantity_delta,
            PARTITION BY lot_id
            ORDER BY occurred_at, movement_id
            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-       ) AS change_since_january
+       ) AS change_since_jan_1
 FROM stock_movement
 WHERE location_id = 1000
   AND occurred_at >= '2025-01-01T00:00:00.000000Z'
-  AND occurred_at < '2026-01-01T00:00:00.000000Z'
-ORDER BY occurred_at, movement_id
-LIMIT 15;
+  AND occurred_at < '2025-02-01T00:00:00.000000Z'
+ORDER BY lot_id, occurred_at, movement_id;
 ```
 
-The frame adds each signed movement in turn, with the movement ID breaking timestamp ties. An opening balance would also be needed to calculate the stock on hand.
+The running sum restarts for each lot and adds one signed movement at a time. Add the lot’s opening balance to the last running change to obtain its expected closing quantity. Use the same UTC cutoff for the count sheets and movement log.
 
-## 7. Trailing three-period sales credits
+## 7. Put each month’s sales credits in context
 
-For each accounting period starting in 2025, how much did merchandise sales credits in USD total over that period and the two preceding periods?
+**Financial Planning Analyst**
+
+> I want to see how much a holiday spike can affect the sales figures we use for forecasting. For each month in 2025, can you put USD credits to merchandise sales alongside the rolling three-month total ending that month?
 
 ```sql
 WITH credits AS (
@@ -181,11 +193,13 @@ WHERE starts_on >= '2025-01-01'
 ORDER BY starts_on, period_id;
 ```
 
-Starting with the accounting calendar keeps periods with zero recorded credits in the window. Including November and December 2024 gives January a complete three-period comparison.
+Starting with the accounting calendar keeps months with zero recorded credits in the window. November and December 2024 give January a full three months. These are credits to the sales account before any offsetting debits.
 
-## 8. Web spending by account quartile
+## 8. Measure how much top accounts contribute
 
-How much 2025 web merchandise value came from each quarter of identified accounts ranked by order value within each currency?
+**Customer Insights Analyst**
+
+> We’re considering a retention offer for the top quarter of our online accounts by spend. Within each currency, how many accounts would qualify, what’s the spending range and how much 2025 merchandise value did they contribute compared with the other three groups?
 
 ```sql
 WITH account_totals AS (
@@ -213,11 +227,13 @@ GROUP BY currency, spending_quartile
 ORDER BY currency, spending_quartile;
 ```
 
-Quartile one contains the highest spenders. The groups have nearly equal account counts, so accounts with identical totals can fall on opposite sides of a boundary. The amounts precede returns.
+Quartile one contains the highest-spending identified accounts, measured before returns. `NTILE(4)` makes the groups nearly equal in size. Check for tied amounts at the boundary before using the lowest qualifying spend as an offer threshold.
 
-## 9. Concentration of refunds
+## 9. Set the refund audit sample size
 
-Starting with the largest refunds, how many payments account for at least half of the 2025 refund amount in each currency?
+**Internal Audit Manager**
+
+> We have limited time to review refunds by hand. If we start with the largest refunds, how many do we need to examine to cover at least half the value refunded in 2025? Give me a separate count for each currency.
 
 ```sql
 WITH ordered AS (
@@ -241,11 +257,13 @@ WHERE 2 * cumulative_amount >= total_amount
 ORDER BY currency;
 ```
 
-The two conditions find the first payment that takes the running total to at least half. Doubling each cumulative amount preserves exact comparisons for odd numbers of cents.
+The two conditions find the first refund that brings the running total to at least half. Doubling the amounts keeps the comparison exact even for an odd number of cents. The sample covers value and deliberately favors large refunds, so it cannot estimate the error rate across all refunds.
 
-## 10. Repeated zero balances
+## 10. Investigate repeated zero stock balances
 
-At store 1000, which SKUs had the longest runs of observed zero balances in 2025, showing up to ten runs?
+**Inventory Planner**
+
+> I want to check whether deliveries to store 1000 are spaced too far apart. Which SKUs had at least two successive stock readings of zero in 2025? Show the dates and number of readings for each run, longest first.
 
 ```sql
 WITH observations AS (
@@ -263,8 +281,8 @@ SELECT sku, MIN(trading_date) AS first_zero, MAX(trading_date) AS last_zero,
 FROM observations
 WHERE on_hand_qty = 0
 GROUP BY sku, run_id
-ORDER BY zero_observations DESC, sku, first_zero
-LIMIT 10;
+HAVING COUNT(*) >= 2
+ORDER BY zero_observations DESC, sku, first_zero;
 ```
 
-Each nonzero close advances the running counter, so the zeroes between two such closes share a group. A missing close leaves the shelf quantity unknown. The count measures observations and can differ from elapsed calendar days.
+Each nonzero close advances the counter, so zeroes between two such closes share a group. `HAVING` keeps runs of at least two recorded zeroes. A missing close leaves that date’s quantity unknown, even if the previous and following balances are both zero.
