@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 
 VERSION = "1.0.0"
-SUPPORTED_VERSIONS = (VERSION, "1.1.0", "1.2.0")
+SUPPORTED_VERSIONS = (VERSION, "1.1.0", "1.2.0", "2.0.0")
 KEY_TYPES = {"text", "integer", "date", "timestamp"}
 TYPES = KEY_TYPES | {"boolean", "decimal"}
 DOMAINS = {"sales", "customers", "products", "suppliers", "inventory", "fulfillment", "finance", "reference"}
@@ -250,7 +250,16 @@ def primary_key(table, row):
 
 
 def _validate_manifest(manifest, tables, catalog_version):
-    _fields(manifest, "catalog_version generator_version profile seed variant coverage tables", "manifest")
+    fields = "catalog_version generator_version profile seed variant coverage tables"
+    simulation = catalog_version == "2.0.0"
+    _fields(manifest, fields + (" simulation" if simulation else ""), "manifest")
+    if simulation:
+        from .simulation.config import validate_inputs
+        validate_inputs(manifest["simulation"], manifest["profile"])
+        _require(manifest["variant"] in ("v01", "v02"), "unknown simulation variant")
+        _require(manifest["generator_version"] == "simulation-2.0.0", "invalid simulation generator")
+        _require(manifest["coverage"] == {"from": "2002-01-01", "through": "2025-12-31"},
+                 "simulation business horizon differs")
     _require(manifest["catalog_version"] == catalog_version, "manifest catalog version mismatch")
     _require(_valid_text(manifest["generator_version"]) and manifest["generator_version"].strip(), "missing generator version")
     _require(manifest["profile"] in ("small", "full"), "unknown manifest profile")

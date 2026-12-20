@@ -1,0 +1,14 @@
+{
+  "standard": {
+    "small": {"cohorts":[4,2,2,1], "products":180, "suppliers":24, "customers":12000, "range":48, "monthly_cents":3600000},
+    "full": {"cohorts":[24,36,24,36], "products":6000, "suppliers":240, "customers":150000, "range":480, "monthly_cents":4800000}
+  },
+  "smoke": {
+    "small": {"cohorts":[2,1,2,1], "products":51, "suppliers":8, "customers":240, "range":10, "monthly_cents":42000},
+    "full": {"cohorts":[3,1,2,1], "products":75, "suppliers":10, "customers":480, "range":13, "monthly_cents":61000}
+  },
+  "pilot": {
+    "small": {"cohorts":[2,1,2,0], "products":51, "suppliers":8, "customers":240, "range":10, "monthly_cents":64000},
+    "full": {"cohorts":[2,1,2,0], "products":51, "suppliers":8, "customers":240, "range":10, "monthly_cents":64000}
+  }
+}
