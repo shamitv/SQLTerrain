@@ -7,3 +7,5 @@
 - [x] **03.5** Compare same-input small repeats, verify each full variant and identical analyst materials for each pair, and deliver the [maintainer handoff](../../../../contract/v1.1/maintainer/history-handoff.md) to Phase 04.
 
 See the [phase plan](./plan.md) for the expected observations and the [status record](./status.md) for the next action.
+
+**2026-12-20 · 03.3–03.5** The twelve historical cases still apply. The 2.0 checks scope counts to historical identifiers. All restored preview pairs preserved the unidentified allocation and supplier results. The kettle tutorial returned $90 twice. Continue the new work in [Phase 13](../13-historical-evidence/status.md).

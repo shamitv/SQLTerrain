@@ -53,3 +53,5 @@ Track the work in the [checklist](./to-do.md) and [status record](./status.md). 
 **2026-12-05 · 03.4.** Verify each journal balances and each return line refers to one original channel. Check web returns against the 2020 store-counter start and match the named partial refund to its originating web line and its journal.
 
 **2026-12-05 · 03.2–03.5.** Both `1.1.0` profile pairs passed portable validation and business reconciliation. The small repeats matched, and the full variants each contain 36,479,511 rows. The [Phase 04 handoff](../../../../contract/v1.1/maintainer/history-handoff.md) records the recipes, verified results, and scenario keys that the expansion must preserve.
+
+**2026-12-20 · 03.3–03.5** The twelve historical cases still apply. The 2.0 checks scope counts to historical identifiers. All restored preview pairs preserved the unidentified allocation and supplier results. The kettle tutorial returned $90 twice. Continue the new work in [Phase 13](../13-historical-evidence/status.md).
