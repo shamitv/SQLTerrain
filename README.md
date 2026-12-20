@@ -1,12 +1,39 @@
 # SQLTerrain
 
-SQLTerrain is a synthetic retail warehouse for testing whether text-to-SQL systems can infer business rules from data and verify their answers. Its **200 business tables across seven domains** trace the history of Alder House, a fictional retailer that opened a web shop, acquired a regional chain and introduced in-store pickup between 2002 and 2025.
+SQLTerrain is a synthetic retail warehouse for benchmarking text-to-SQL systems. Ask the same question against two databases with identical schemas and documentation to test whether a system can infer business rules from the records.
+
+**[Prepare a benchmark with two small SQLite databases](contract/v1.2/maintainer/benchmark-quick-start.md)** from a fresh checkout. The guide uses **1.2.0**, the verified benchmark release.
+
+## Same schema, different answers
+
+> How many units has the supplier reported shipping so far on an open purchase order line?
+
+The supplier sent identical updates for the open line in both datasets. There’s no receipt for that line yet. On completed orders, the receiving team recorded what actually arrived. Comparing those counts with earlier updates from the same supplier reveals why the same messages can mean different quantities shipped.
+
+Some questions test whether a system recognizes missing evidence. An import lost the discount split between two items on an old receipt. The payment and tax records establish the merchandise total, but neither item’s exact net price can be recovered.
+
+These are two of more than a dozen documented scenarios. SQLTerrain verifies the warehouse on SQLite and PostgreSQL. **Benchmark teams choose their prompts, run their systems and score the results.** Give each run only its own database and ordinary documentation. Keep this repository, worked examples and verification reports with the evaluator.
+
+## Get started
+
+Release 1.2.0 follows Alder House, a fictional homewares retailer, from 2002 through 2025. Its **200 business tables across seven domains** cover stores, the web shop, a regional acquisition and in-store pickup. One additional reference table identifies the source systems.
+
+| Choice | What it controls | For a first comparison |
+| --- | --- | --- |
+| Profile | Data volume. Small has 1,212,456 rows per database and full has 36,506,316. Both span the same years. | Use small for both runs. |
+| Engine | SQLite stores money in cents. PostgreSQL uses decimal currency amounts. | Use SQLite for both runs. |
+| Variant | How the supplier records shipment updates. The schema and ordinary documentation stay the same within each engine. | Run once on each variant. |
+
+- [Open an analyst archive](contract/v1.2/analyst-quick-start.md) if you already have a package. Its README explains how to open SQLite or restore PostgreSQL.
+- [Try the tutorial](contract/v1.2/tutorial/README.md) to build one small SQLite warehouse and compare two kettle sales across the 2016 till upgrade.
+- [Browse 100 worked SQL examples by skill](docs/examples/README.md), from simple lookups to reconciling orders with settlements. Each level has five corporate and five retail operations requests.
+- [Rebuild all eight archives](contract/v1.2/maintainer/release-build.md) for both profiles, variants and engines. The archives are local build outputs.
 
 ## Why DDL alone is insufficient
 
 SQL’s data definition language (DDL) describes tables, keys and constraints. A foreign key tells you how to join two tables. It can’t tell you how often that join will repeat a sale or which records establish that a refund went through.
 
-Both examples use the full history in the **small profile of release 1.2.0**. The figures are in USD and hold for both datasets.
+The two worked examples below illustrate problems that occur in **both** variants. They use the full history in the small profile of release 1.2.0. All figures are in USD.
 
 ### 1. A join on the right keys overstates web sales by $185,812.25
 
@@ -46,28 +73,15 @@ Support can confirm that finance posted the refund. For the **701 refunds withou
 
 [See the SQL that reconciles refunds with journal credits and settlements](docs/examples/difficulty_10.md#8-decide-when-support-can-confirm-a-refund)
 
-## Same schema, different answers
-
-SQLTerrain includes **more than a dozen documented scenarios**. Its two datasets share the same schema and ordinary documentation, yet some business rules differ. Even identical supplier updates for an open order line can mean different quantities shipped. To decide how to interpret them, compare earlier updates for completed orders with the receiving team’s independent counts.
-
-## Get started
-
-Release **1.2.0** provides both datasets in small and full profiles on SQLite and PostgreSQL. SQLTerrain verifies that the same records support the same conclusions on both engines. Benchmark teams choose their prompts, run their systems and score the results.
-
-- [Try the tutorial](contract/v1.2/tutorial/README.md) to build a small SQLite warehouse and compare two kettle sales across the 2016 till upgrade.
-- [Explore 100 worked SQL examples](docs/examples/difficulty_1.md) across ten levels, from simple lookups to [tracing transactions from order to settlement](docs/examples/difficulty_10.md). Each level has five requests from corporate teams and five from retail operations.
-- [Open an analyst archive](contract/v1.2/analyst-quick-start.md) to explore the tables, keys, and source systems on either engine.
-- [Prepare a benchmark](contract/v1.2/maintainer/release-handoff.md) by giving each system an analyst archive and keeping the tutorial and maintainer evidence separate.
-
 ## Try the retail simulation
 
-The [2.0 development build](contract/v2/maintainer/README.md) follows merchandise from a supplier order through a customer purchase to delivery, a possible return and final payment. Stores trade in the Northeast. The web shop expands nationwide. Households can move, products retire and suppliers deliver late. The simulation uses real US localities, fictional street lines and a reviewed catalog that builds offline.
+The [2.0.0 simulation](contract/v2/maintainer/README.md) is in development. Its catalog has 208 business tables and one reference table. It follows merchandise from a supplier order through a customer purchase to delivery, a possible return and final payment. Stores trade in the Northeast. The web shop expands nationwide. Households can move, products retire and suppliers deliver late. The simulation uses real US localities, fictional street lines and a reviewed catalog that builds offline.
 
-Run the [two-store pilot](contract/v2/maintainer/README.md#run-the-pilot) to inspect a May pickup and June refund. The smoke preset covers all 24 years at lower volume. The [calibration guide](contract/v2/maintainer/calibration.md) explains how the standard profiles are measured. Release 1.2.0 remains the verified benchmark release.
+Run the [two-store pilot](contract/v2/maintainer/README.md#run-the-pilot) to inspect a May pickup and June refund. The smoke preset covers all 24 years at lower volume. The [calibration guide](contract/v2/maintainer/calibration.md) explains how the standard profiles are measured. The [remaining release checks](contract/v2/maintainer/verification.md#remaining-checks) include building both standard full variants and verifying fresh restores.
 
 ## Reproduce the warehouse
 
-Use the [expanded build guide](contract/v1.2/maintainer/expansion-build.md) to generate both datasets, the [database load guide](contract/v1.2/maintainer/database-loading.md) to load and verify them, and the [release guide](contract/v1.2/maintainer/release-build.md) to package them.
+The [1.2.0 release handoff](contract/v1.2/maintainer/release-handoff.md) records the verified inputs and results, including worked answers. Use the [expanded build guide](contract/v1.2/maintainer/expansion-build.md) to generate both datasets and the [database load guide](contract/v1.2/maintainer/database-loading.md) to load and verify them on either engine.
 
 Earlier versions document how the warehouse grew. The [v1 logical catalog](contract/v1/analyst/catalog.json), [portable record contract](contract/v1/portable-records.md), and [reference build guide](contract/v1/maintainer/reference-build.md) cover the first connected tables. The [historical build guide](contract/v1.1/maintainer/history-build.md) covers the arrival records, legacy promotion fields, and store collection records added in 1.1.0. The technical precedent is [Chinook Database](https://github.com/lerocha/chinook-database#development).
 

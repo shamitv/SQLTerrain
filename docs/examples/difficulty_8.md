@@ -4,7 +4,7 @@ A sale has a local trading date and a UTC timestamp. Use the date for store poli
 
 Skills include joining effective histories, checking coverage, detecting gaps, and rebuilding past balances.
 
-[← Level 7](difficulty_7.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 9 →](difficulty_9.md)
+[← Level 7](difficulty_7.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 9 →](difficulty_9.md)
 
 ## 1. Rebuild the 2022 loyalty report
 

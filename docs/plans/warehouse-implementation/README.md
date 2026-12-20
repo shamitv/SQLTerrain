@@ -1,10 +1,18 @@
 # SQLTerrain warehouse implementation plan
 
-Build one present-day warehouse whose contents reflect how Alder House operated from 2002 onward. An analyst should be able to trace a purchase through inventory, sales, fulfillment, and finance, even where the systems disagree. The [warehouse design brief](../../warehouse-design.md) defines the retailer’s history and the examples the implementation must reproduce.
+The [warehouse design brief](../../warehouse-design.md) traces Alder House’s history from 2002 through 2025 and the records that connect inventory, sales, fulfillment, and finance. [Release 1.2.0](../../../contract/v1.2/maintainer/release-handoff.md) remains the verified benchmark release on SQLite and PostgreSQL. The [2.0.0 simulation](../../../contract/v2/maintainer/README.md) is in development.
+
+## Where to resume
+
+The [simulation verification notes](../../../contract/v2/maintainer/verification.md#remaining-checks) distinguish completed trials from the checks still needed for release.
+
+- [11.4 · Demand and supply](11-demand-and-supply/to-do.md) — Save and verify the complete 120-store history across all tables.
+- [14.4 · Calibration and scale](14-calibration-and-scale/to-do.md) — Measure generation, loading, restore, and query costs for the full standard profile.
+- [15.1–15.4 · Simulation release](15-simulation-release/to-do.md) — Repeat both full builds, then verify all eight indexed packages on fresh restores. Check business results, metadata, and analyst documentation on both engines.
 
 ## Phases and handoffs
 
-Start with Phase 01. Each phase uses the previous phase’s verified outputs. The plan in each directory describes the work, the to-do list breaks it into tasks, and the status record identifies where to resume.
+Read Phases 01–06 in order to follow the warehouse from its first contract to the 1.2.0 release. Each phase has a plan, a checklist of tasks, and a status record with the evidence and next steps.
 
 | Phase | Evidence needed to hand off |
 | --- | --- |
@@ -17,7 +25,7 @@ Start with Phase 01. Each phase uses the previous phase’s verified outputs. Th
 
 ## Simulation roadmap
 
-Phases 07–15 implement the [Alder House simulation](../../../contract/v2/maintainer/README.md) under an explicit 2.0.0 catalog. The 1.2.0 handoffs above remain the release baseline. Phases 08, 09 and 10 share the contract from Phase 07. Their outputs meet in Phase 11. Each later phase builds on the preceding checks.
+Phases 07–15 use the 2.0.0 catalog. Phases 08, 09 and 10 share the contract from Phase 07. Their outputs meet in Phase 11. Each later phase builds on the preceding checks.
 
 | Phase | Evidence needed to hand off |
 | --- | --- |
@@ -55,5 +63,3 @@ Update all three files in every phase touched by a work session, including parti
 2. Update `to-do.md` against the task IDs in that phase. Check an item when its acceptance evidence exists. For partial or blocked work, leave it open and note the remaining action beside it.
 3. Append a dated entry to `status.md` with the task IDs, work performed, evidence (a path, command and result, or review finding), blockers, and the next task. Set the current state to **Not started**, **In progress**, **Blocked**, or **Complete**. A phase is complete when its checklist and handoff checks pass.
 4. If the work changes a downstream handoff, update the receiving phase’s documents in the same session. Update this index when a phase’s purpose, order, or handoff changes.
-
-Phase 06 delivered the [Alder House 1.2.0 release](../../../contract/v1.2/maintainer/release-handoff.md) after repeat generation, business checks, and clean archive verification on both engines.

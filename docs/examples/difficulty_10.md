@@ -4,7 +4,7 @@ Use records from different teams to test what happened at Alder House. Each inve
 
 Skills include reconciling independent records, tracing quantities through several systems, testing competing explanations and reporting uncertainty.
 
-[← Level 9](difficulty_9.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md)
+[← Level 9](difficulty_9.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md)
 
 ## 1. Check which supplier charges need a second look
 

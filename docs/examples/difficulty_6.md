@@ -4,7 +4,7 @@ Start with a business question, decide what each row should represent and use co
 
 Skills include conditional aggregation, combining sets of records and calculating percentages from grouped totals.
 
-[← Level 5](difficulty_5.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 7 →](difficulty_7.md)
+[← Level 5](difficulty_5.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 7 →](difficulty_7.md)
 
 ## 1. Estimate the volume for a card processing quote
 

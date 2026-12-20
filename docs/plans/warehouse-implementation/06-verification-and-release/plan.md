@@ -66,3 +66,5 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-20 · 06.3–06.4.** For [example 10.6](../../../examples/difficulty_10.md#6-check-that-restocked-returns-reach-inventory), look up each confirmed movement by ID and sum it once only when the return, line and location agree. Keep missing movements separate from confirmed quantities that sum to zero.
 
 **2026-12-20 · 06.4** Keep the original 1.2.0 dump inventory. The [shared check](../../../../tools/release_evidence.py#L48) requires approved standalone index headers and statements only when Phase 15 passes 2.0.0.
+
+**2026-12-20 · 06.3–06.5.** The [benchmark quick start](../../../../contract/v1.2/maintainer/benchmark-quick-start.md) prepares one small SQLite pair from a checkout. Verify each extracted database against its own manifest and compare the ordinary files and metadata across the pair. Give each run the same question and keep reports and variant labels private. The [full release procedure](../../../../contract/v1.2/maintainer/release-build.md) still covers all eight archives. Recheck both routes when the packaging commands change.

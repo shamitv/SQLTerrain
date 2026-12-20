@@ -31,3 +31,5 @@ The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) r
 **2026-12-20 · 06.3–06.4.** Verified 10.6 against its previous SQL on four 1.2.0 SQLite databases, four 2.0 previews and the 2.0 standard small v01 restore. Repeat the PostgreSQL comparison in [Phase 15](../15-simulation-release/status.md).
 
 **2026-12-20 · 06.4** The [dump tests](../../../../tests/test_sim_index_dump.py) cover both policies. Use the versioned check again on the standard 2.0 exports.
+
+**2026-12-20 · 06.3–06.5.** Verified the [benchmark quick start](../../../../contract/v1.2/maintainer/benchmark-quick-start.md) from a clean checkout and the small profile of the release procedure on both engines. All [100 worked queries](../../../examples/README.md) matched across engines for each variant. Repeat these checks when the guides, examples or catalog change.

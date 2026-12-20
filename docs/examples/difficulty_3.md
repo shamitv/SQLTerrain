@@ -4,7 +4,7 @@ The same sale can add one receipt and several items to a report. These requests 
 
 Skills include `COUNT`, `MIN`, `MAX`, `SUM`, `AVG`, grouping with `GROUP BY` and filtering groups with `HAVING`.
 
-[← Level 2](difficulty_2.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 4 →](difficulty_4.md)
+[← Level 2](difficulty_2.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 4 →](difficulty_4.md)
 
 ## 1. Price a customer platform
 

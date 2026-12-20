@@ -4,7 +4,7 @@ A sale, a parcel and a payment can describe the same purchase. Decide what each 
 
 Skills include grouping before joins, matching historical identifiers, measuring duplicate counts and comparing independent records.
 
-[← Level 8](difficulty_8.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 10 →](difficulty_10.md)
+[← Level 8](difficulty_8.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 10 →](difficulty_10.md)
 
 ## 1. Validate web sales on the dispatch dashboard
 

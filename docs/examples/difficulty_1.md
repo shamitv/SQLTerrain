@@ -4,7 +4,7 @@ At Alder House, a buyer may know a supplier by name while the ordering system ex
 
 Skills include choosing columns, naming results with `AS`, sorting with `ORDER BY`, limiting rows and finding distinct values.
 
-[Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 2 →](difficulty_2.md)
+[All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 2 →](difficulty_2.md)
 
 ## 1. Label the systems behind a report
 

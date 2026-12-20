@@ -4,7 +4,7 @@ Use inner joins to put names, places and dates alongside Alder House transaction
 
 Skills include matching keys, following chains of relationships and using the same table in two roles.
 
-[← Level 3](difficulty_3.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 5 →](difficulty_5.md)
+[← Level 3](difficulty_3.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 5 →](difficulty_5.md)
 
 ## 1. Prepare a product photography list
 

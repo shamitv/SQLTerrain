@@ -4,7 +4,7 @@ An order date puts a purchase in a monthly review. A missing customer number can
 
 Skills include comparisons, `IN`, `LIKE`, `BETWEEN`, date ranges and tests for missing values.
 
-[← Level 1](difficulty_1.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 3 →](difficulty_3.md)
+[← Level 1](difficulty_1.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 3 →](difficulty_3.md)
 
 ## 1. Set local dispatch cutoffs
 

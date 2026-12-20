@@ -4,7 +4,7 @@ A window function lets you compare a row with other rows while keeping the detai
 
 Skills include ranking ties, tracing events, choosing window frames, and grouping consecutive observations.
 
-[← Level 6](difficulty_6.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 8 →](difficulty_8.md)
+[← Level 6](difficulty_6.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 8 →](difficulty_8.md)
 
 ## 1. Choose items for a replenishment review
 

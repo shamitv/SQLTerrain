@@ -4,7 +4,7 @@ Keep records that lack a match, distinguish local identifiers and compare indivi
 
 Skills include outer joins, composite keys, correlated subqueries, `EXISTS` and `NOT EXISTS`.
 
-[← Level 4](difficulty_4.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 6 →](difficulty_6.md)
+[← Level 4](difficulty_4.md) · [All levels](README.md) · [Open the warehouse](../../contract/v1.2/analyst-quick-start.md) · [Database types](../../contract/v1.2/database-types.md) · [Level 6 →](difficulty_6.md)
 
 ## 1. Flag suppliers with no alternate dispatch site on file
 
