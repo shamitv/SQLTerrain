@@ -27,3 +27,7 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-06 · 05.4–05.5.** All eight loads passed canonical readback, and the four within-engine comparisons passed. The [Phase 6 handoff](../../../../contract/v1.2/maintainer/database-handoff.md) records the verified locations, commands, and evidence.
 
 **2026-12-06 · 05.5 release review.** Phase 6 changed the illustrative amount in the ordinary type guide to keep it independent of the tutorial. The type mappings, schema, and database handoff apply to the release readbacks.
+
+**2026-12-20 · 05.2–05.5** The existing streaming loader accepts both catalog generations. The 2.0 audit runs separately on the same snapshot. The eight preview loads and their fresh restores passed canonical readback on SQLite and PostgreSQL. Continue the new work in [Phase 15](../15-simulation-release/status.md).
+
+**2026-12-20 · 05.2, 05.4–05.5** Build the [six indexes](../../../../contract/v2/database-types.md#secondary-indexes) inside the 2.0.0 load transaction after all inserts. Check them before canonical readback. Keep the 1.2.0 physical mapping unchanged.

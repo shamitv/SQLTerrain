@@ -11,3 +11,7 @@ See the [plan](./plan.md) and [status](./status.md).
 The [database handoff](../../../../contract/v1.2/maintainer/database-handoff.md) records the evidence for 05.1–05.5.
 
 The release review for **05.5** selected an unrelated example amount for the ordinary type guide. Phase 6 records the new documentation hash with its paired checks.
+
+**2026-12-20 · 05.2–05.5** The existing streaming loader accepts both catalog generations. The 2.0 audit runs separately on the same snapshot. The eight preview loads and their fresh restores passed canonical readback on SQLite and PostgreSQL. Continue the new work in [Phase 15](../15-simulation-release/status.md).
+
+**2026-12-20 · 05.2, 05.4–05.5** Both engines passed the [load and drift tests](../../../../tests/test_sim_indexes.py) for 1.2.0 and 2.0.0. Carry standard 2.0 database checks in Phase 15.

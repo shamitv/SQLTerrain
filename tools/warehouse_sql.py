@@ -18,6 +18,32 @@ def qualified(name, schema=None):
     return f"{quote(schema)}.{quote(name)}" if schema else quote(name)
 
 
+def index_definitions(catalog_version):
+    """Fixed physical indexes for both profiles and variants of the 2.0 snapshot."""
+    if catalog_version != "2.0.0":
+        return {}
+    indexes = (
+        ("outbound_shipment_line", ("web_order_id", "order_line_no")),
+        ("goods_receipt_line", ("order_id", "order_line_no")),
+        ("web_order", ("placed_at", "web_order_id")),
+        ("store_sale_line", ("trading_date",)),
+        ("store_sale_receipt", ("trading_date",)),
+        ("store_inventory_daily", ("store_id", "trading_date")),
+    )
+    return {f"idx_{table}_{'_'.join(columns)}": (table, columns) for table, columns in indexes}
+
+
+def index_ddl(name, table, columns, engine, *, schema_sql=None):
+    """Render an approved definition in the form stored by each engine."""
+    if engine == "sqlite":
+        return f"CREATE INDEX {quote(name)} ON {quote(table)} ({column_list(columns)})"
+    if engine != "postgresql" or not schema_sql:
+        raise ContractError("expected SQLite or PostgreSQL with a schema for index DDL")
+    # pg_dump and pg_get_indexdef omit quotes on the fixed names above.
+    # The caller supplies the separately quoted PostgreSQL schema identifier.
+    return f"CREATE INDEX {name} ON {schema_sql}.{table} USING btree ({', '.join(columns)})"
+
+
 def load_order(tables):
     dependencies = {
         name: sorted({fk["table"] for fk in table["foreign_keys"]})
