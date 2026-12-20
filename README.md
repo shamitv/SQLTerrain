@@ -59,10 +59,16 @@ Release **1.2.0** provides both datasets in small and full profiles on SQLite an
 - [Open an analyst archive](contract/v1.2/analyst-quick-start.md) to explore the tables, keys, and source systems on either engine.
 - [Prepare a benchmark](contract/v1.2/maintainer/release-handoff.md) by giving each system an analyst archive and keeping the tutorial and maintainer evidence separate.
 
+## Try the retail simulation
+
+The [2.0 development build](contract/v2/maintainer/README.md) follows merchandise from a supplier order through a customer purchase to delivery, a possible return and final payment. Stores trade in the Northeast. The web shop expands nationwide. Households can move, products retire and suppliers deliver late. The simulation uses real US localities, fictional street lines and a reviewed catalog that builds offline.
+
+Run the [two-store pilot](contract/v2/maintainer/README.md#run-the-pilot) to inspect a May pickup and June refund. The smoke preset covers all 24 years at lower volume. The [calibration guide](contract/v2/maintainer/calibration.md) explains how the standard profiles are measured. Release 1.2.0 remains the verified benchmark release.
+
 ## Reproduce the warehouse
 
 Use the [expanded build guide](contract/v1.2/maintainer/expansion-build.md) to generate both datasets, the [database load guide](contract/v1.2/maintainer/database-loading.md) to load and verify them, and the [release guide](contract/v1.2/maintainer/release-build.md) to package them.
 
 Earlier versions document how the warehouse grew. The [v1 logical catalog](contract/v1/analyst/catalog.json), [portable record contract](contract/v1/portable-records.md), and [reference build guide](contract/v1/maintainer/reference-build.md) cover the first connected tables. The [historical build guide](contract/v1.1/maintainer/history-build.md) covers the arrival records, legacy promotion fields, and store collection records added in 1.1.0. The technical precedent is [Chinook Database](https://github.com/lerocha/chinook-database#development).
 
-Read the [warehouse design brief](docs/warehouse-design.md) for the retailer’s timeline and the worked discount example. Contributors can follow the [six-phase implementation plan](docs/plans/warehouse-implementation/README.md) and the [repository instructions](AGENTS.md) for designing discovery cases and keeping phase records current.
+Read the [warehouse design brief](docs/warehouse-design.md) for the retailer’s timeline and the worked discount example. Contributors can follow the [implementation roadmap](docs/plans/warehouse-implementation/README.md) and the [repository instructions](AGENTS.md) for designing discovery cases and keeping phase records current.
