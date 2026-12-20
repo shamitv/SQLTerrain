@@ -1,0 +1,84 @@
+[
+  {
+    "key": "sqlite-small-v01",
+    "manifest_sha256": "495853db9014ee21790e100043f2ba19f867dbbbd5690ffe22c422a7240e53cb",
+    "rows": 43697059,
+    "size_before": 3832180736,
+    "size_after": 4126965760,
+    "original_archive_sha256": "8e5e014cef6a1bf35919273d700608652152b82ff27076c24a697385381190f8",
+    "index_bytes": {
+      "idx_outbound_shipment_line_web_order_id_order_line_no": 15585280,
+      "idx_goods_receipt_line_order_id_order_line_no": 5865472,
+      "idx_web_order_placed_at_web_order_id": 19091456,
+      "idx_store_sale_line_trading_date": 145657856,
+      "idx_store_sale_receipt_trading_date": 89821184,
+      "idx_store_inventory_daily_store_id_trading_date": 18763776
+    },
+    "archive": "alder-house-2.0.0-sqlite-small-v01.tar.gz",
+    "size": 537011138,
+    "sha256": "a626299241eb748d2c3f1cc87073d60b701d3d9114c7a82abc3fe2306c321c56",
+    "payload_sha256": "e7a8136f8e619568318ef0263e545b1585a38957c60d9bff49e309bb889d4322"
+  },
+  {
+    "key": "sqlite-small-v02",
+    "manifest_sha256": "54c2e369a5cee7fb2b0fcc27ad8ecfa13b3dd6889b199d54b266ddd32378ab35",
+    "rows": 43697059,
+    "size_before": 3832180736,
+    "size_after": 4126965760,
+    "original_archive_sha256": "12f9d2da5abae6d6f901155526ca02eff733806b675d3272bf0f21e1917e46d2",
+    "index_bytes": {
+      "idx_outbound_shipment_line_web_order_id_order_line_no": 15585280,
+      "idx_goods_receipt_line_order_id_order_line_no": 5865472,
+      "idx_web_order_placed_at_web_order_id": 19091456,
+      "idx_store_sale_line_trading_date": 145657856,
+      "idx_store_sale_receipt_trading_date": 89821184,
+      "idx_store_inventory_daily_store_id_trading_date": 18763776
+    },
+    "archive": "alder-house-2.0.0-sqlite-small-v02.tar.gz",
+    "size": 537011222,
+    "sha256": "02338f9b4c2fb26d67df40d3c7144f8acf9e12946c44a3cdfdc0df3d28ea80ab",
+    "payload_sha256": "51971a3d9c75b9b34a85875a3f1b4f1116b5f3c9024079215d5547014047d734"
+  },
+  {
+    "key": "postgresql-small-v01",
+    "manifest_sha256": "495853db9014ee21790e100043f2ba19f867dbbbd5690ffe22c422a7240e53cb",
+    "rows": 43697059,
+    "size_before": 7741946903,
+    "size_after": 7823252503,
+    "original_archive_sha256": "b38cefbd2a034bb2c74081d0fd8934c0d88816e60bec3cc0616520591a14099e",
+    "index_bytes": {
+      "idx_outbound_shipment_line_web_order_id_order_line_no": 16138240,
+      "idx_goods_receipt_line_order_id_order_line_no": 4964352,
+      "idx_web_order_placed_at_web_order_id": 18702336,
+      "idx_store_sale_line_trading_date": 21823488,
+      "idx_store_sale_receipt_trading_date": 13721600,
+      "idx_store_inventory_daily_store_id_trading_date": 5955584
+    },
+    "archive": "alder-house-2.0.0-postgresql-small-v01.tar.gz",
+    "size": 430630768,
+    "sha256": "69950e8b2e31a5b4059fee8b44cef95ac3aad3cd243a67a8679f66392c86c67e",
+    "payload_sha256": "c310f3ca3b7281d011beae2a2e922f3d3bea1182e76ca0db14e212d94368b466",
+    "ddl_sha256": "653b5770a363160c75e1de65b40032f7e444377cb666f1aa97d956af8b3376f1"
+  },
+  {
+    "key": "postgresql-small-v02",
+    "manifest_sha256": "54c2e369a5cee7fb2b0fcc27ad8ecfa13b3dd6889b199d54b266ddd32378ab35",
+    "rows": 43697059,
+    "size_before": 7742012439,
+    "size_after": 7823318039,
+    "original_archive_sha256": "623be9f1cb00507af0ad579dbef362da52892de6182bb0ac66a03e1fdb65dc3c",
+    "index_bytes": {
+      "idx_outbound_shipment_line_web_order_id_order_line_no": 16138240,
+      "idx_goods_receipt_line_order_id_order_line_no": 4964352,
+      "idx_web_order_placed_at_web_order_id": 18702336,
+      "idx_store_sale_line_trading_date": 21823488,
+      "idx_store_sale_receipt_trading_date": 13721600,
+      "idx_store_inventory_daily_store_id_trading_date": 5955584
+    },
+    "archive": "alder-house-2.0.0-postgresql-small-v02.tar.gz",
+    "size": 430630765,
+    "sha256": "66ea0a7e678d1625dec2dc16924032fe009c6df349434d13782af00b3b85bf99",
+    "payload_sha256": "9b75cccab153c30acb3b4b050ca41a41e958a2363cb8ee7e39ac377741a8a841",
+    "ddl_sha256": "653b5770a363160c75e1de65b40032f7e444377cb666f1aa97d956af8b3376f1"
+  }
+]

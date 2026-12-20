@@ -36,3 +36,5 @@ Loaded-record measures, independent seeds, tolerances and profile resource estim
 **2026-12-20 · 14.4** The [index review](../15-simulation-release/index-review.md#cost-and-release-implications) distinguishes storage for SQLite index pages from PostgreSQL index builds during restore. Retain the existing full profile measurement requirement.
 
 **2026-12-20 · 14.4** Include the six indexes in standard storage, load, restore and query measurements for both profiles. Use the [preview sizes](../../../../contract/v2/maintainer/verification.md#secondary-indexes-in-the-previews) only for smoke inputs.
+
+**2026-12-20 · 14.4** For the [standard small comparison](index-benchmark/README.md), rebuild the verified pre-index databases, clone each one, then add the six indexes to the clone. Keep queries in difficulty order and alternate which copy runs first. Check the SQL hashes before timing and ordered results after each execution. Keep the standard full cost measurements open.

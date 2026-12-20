@@ -32,3 +32,13 @@ No database runs, index changes or release policy changes were made. The next re
 - The validators rejected all eight earlier restore inventories and four earlier PostgreSQL dumps without the six indexes. The isolated test server was stopped.
 
 Rebuild the standard small databases from verified inputs. Complete the standard full pair, measure [14.4](../14-calibration-and-scale/to-do.md) costs and repeat the [release checks](../../../../contract/v2/maintainer/release.md) with adequate storage for all eight indexed packages.
+
+## 2026-12-20 · 15.2–15.4 · Standard small rebuild
+
+Rebuilt both small variants from the four checksum-verified pre-index packages. Each held 43,697,059 rows. The [paired runs](../14-calibration-and-scale/index-benchmark/README.md) matched every expected ordered result on all 3,200 executions. The SQLite data hashes and all 209 PostgreSQL data sections per variant matched the original inputs. Re-exporting PostgreSQL in UTC reproduced the original timestamp text. The indexed metadata, PostgreSQL DDL, quick start, kettle results and ordinary documents passed their comparisons.
+
+The [package checksums](../14-calibration-and-scale/index-benchmark/packages.json) cover the four indexed archives under `build/release/small-index-SxHACfpA/analyst/`. The review confirmed all four original archive hashes, all four indexed archive and payload hashes, the ordinary files and both PostgreSQL dump definitions. The private PostgreSQL server stopped after benchmarking. The run directory retains the cluster, SQLite files, UTC dumps, query plans and startup instructions. The earlier release evidence is unchanged.
+
+The review also replayed the 100 examples once on each of the four retained SQLite copies. All 400 ordered results matched the earlier references. PostgreSQL review used the saved observations, metadata and dumps. These checks leave the original timing samples unchanged.
+
+Complete fresh indexed release restores and business audits for both profiles. Standard full generation and the publication gate remain open.

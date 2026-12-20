@@ -21,3 +21,11 @@ The [bounded run](validation-200gb.md) exercised seeds 2002, 2003 and 94117 at b
 The [static index review](../15-simulation-release/index-review.md#first-candidates-on-both-engines) used recorded small restore counts to compare the number of entries that candidate indexes would add. No new resource measurements were taken. The full standard build still needs storage and query measurements across all 209 tables.
 
 **2026-12-20 · 14.4** Across both variants, SQLite index pages added 7,458,816 bytes to small and 10,645,504 to full in the smoke run. Restored PostgreSQL indexes occupied 3,170,304 and 4,423,680 bytes respectively. See the [measurement method](../../../../contract/v2/maintainer/verification.md#secondary-indexes-in-the-previews). Earlier standard costs predate these indexes. Measure the indexed standard matrix with Phase 15 once storage permits.
+
+## 2026-12-20 · 14.4 · Standard small benchmark
+
+The [paired benchmark](index-benchmark/README.md) covered all 100 examples before and after indexing. Summed median times averaged across the variants fell from 27.159 to 26.685 seconds on SQLite and from 34.576 to 33.850 seconds on PostgreSQL. Indexes added 281.13 MiB and 77.54 MiB per database respectively. The [individual observations](index-benchmark/samples.csv) include warm-ups, three timed runs, plans' index names and ordered answer digests.
+
+The review matched all 3,200 timings to the four original logs in `build/release/small-index-SxHACfpA/bench/` and checked the SQL hashes against the current examples. The [runner](index-benchmark/run.py) now flags a missing SQL hash map or incomplete set of answers before timing. The variant label controls the order of execution. Check the source manifests to identify each database.
+
+Review the 6.6 join plans before changing the example or physical definitions. Measure full profile costs separately. Neither these small timings nor the calibration trials establish full warehouse performance.

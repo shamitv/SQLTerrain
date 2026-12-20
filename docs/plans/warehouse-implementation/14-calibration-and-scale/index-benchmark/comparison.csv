@@ -1,0 +1,101 @@
+query,title,rows,sqlite_before_ms,sqlite_after_ms,sqlite_saved_ms,sqlite_speedup,sqlite_plan_indexes,postgresql_before_ms,postgresql_after_ms,postgresql_saved_ms,postgresql_speedup,postgresql_plan_indexes
+Q1.1,Label the systems behind a report,10,0.006216,0.006418,-0.000202,0.9685,,0.136901,0.093495,0.043405,1.4642,
+Q1.2,Set up the range review,14,0.009023,0.008993,2.9e-05,1.0033,,0.091714,0.094321,-0.002607,0.9724,
+Q1.3,Route a call about missing points,2,0.004208,0.004134,7.4e-05,1.018,,0.050898,0.05103,-0.000132,0.9974,
+Q1.4,Map accounts to the month-end report,5,0.006333,0.006369,-3.6e-05,0.9944,,0.08144,0.068348,0.013093,1.1916,
+Q1.5,Choose a launch window for each collection,41,0.022556,0.020875,0.001682,1.0806,,0.232116,0.234117,-0.002001,0.9915,
+Q1.6,Match supplier names to ordering codes,24,0.013228,0.012181,0.001047,1.086,,0.12484,0.124084,0.000756,1.0061,
+Q1.7,Select sites for an opening audit,5,0.010467,0.00955,0.000918,1.0961,,0.086411,0.09594,-0.009529,0.9007,
+Q1.8,Trace dispatches back to the shipping desk,10,35.704644,35.085923,0.618721,1.0176,,21.340617,21.215083,0.125533,1.0059,
+Q1.9,Check the payment reconciliation workbook,2,461.041314,454.100275,6.941039,1.0153,,79.550107,82.002478,-2.45237,0.9701,
+Q1.10,Request freight quotes by origin,12,0.013347,0.013248,9.8e-05,1.0074,,0.109427,0.133624,-0.024196,0.8189,
+Q2.1,Set local dispatch cutoffs,1,0.004404,0.004367,3.6e-05,1.0084,,0.049878,0.050729,-0.000852,0.9832,
+Q2.2,Choose a start date for a stock dashboard,3,0.006927,0.007078,-0.000151,0.9787,,0.084598,0.070515,0.014082,1.1997,
+Q2.3,Check the tea towel range,6,0.035791,0.035995,-0.000204,0.9943,,0.104972,0.103753,0.001219,1.0117,
+Q2.4,Check exposure to a freight surcharge,162,0.074977,0.074831,0.000146,1.002,,0.872416,0.860653,0.011763,1.0137,
+Q2.5,Prioritize stock checks before replenishment,3,21.562621,21.913664,-0.351044,0.984,,28.140766,1.404894,26.735872,20.0305,idx_store_inventory_daily_store_id_trading_date
+Q2.6,Check purchasing approvals at Riverside,64,2.584293,2.61792,-0.033627,0.9872,,4.539929,5.427409,-0.88748,0.8365,
+Q2.7,Investigate gaps in loyalty reporting,529,72.713894,10.488964,62.224931,6.9324,idx_store_sale_receipt_trading_date,51.657351,7.455313,44.202038,6.9289,idx_store_sale_receipt_trading_date
+Q2.8,Trace a return to the web order,30700,21.898442,22.384034,-0.485592,0.9783,,241.208214,239.284045,1.924169,1.008,
+Q2.9,Match delivery scans to carrier claims,2928,97.535678,67.836172,29.699506,1.4378,,49.866934,50.180658,-0.313725,0.9937,
+Q2.10,Assemble the quarter-end refund file,3110,13.057498,12.928714,0.128784,1.01,,39.634638,40.017885,-0.383246,0.9904,
+Q3.1,Price a customer platform,1,0.004109,0.004045,6.4e-05,1.0158,,0.370988,0.375415,-0.004427,0.9882,
+Q3.2,Choose years for a loyalty comparison,2,1.023033,1.107846,-0.084814,0.9234,,1.345723,1.341786,0.003936,1.0029,
+Q3.3,Check receipt coverage for a repeat-purchase report,2,89.248018,120.028554,-30.780537,0.7436,idx_store_sale_receipt_trading_date,43.408105,10.304733,33.103372,4.2124,idx_store_sale_receipt_trading_date
+Q3.4,Reconcile the quarter’s refund register,1,6.919842,7.266273,-0.346432,0.9523,,6.220442,6.042765,0.177677,1.0294,
+Q3.5,Shortlist products for an online bestseller feature,10,113.713267,114.143366,-0.4301,0.9962,,18.617368,18.946205,-0.328838,0.9826,
+Q3.6,Review shelf space at Linden Street,48,0.457431,0.456363,0.001069,1.0023,,0.704839,0.709622,-0.004783,0.9933,
+Q3.7,Choose sites for a peak-season review,5,12.928195,12.944852,-0.016657,0.9987,,9.248606,9.528715,-0.280109,0.9706,
+Q3.8,Plan a review of returns controls,3,7.941785,7.844691,0.097094,1.0124,,8.824006,9.002199,-0.178194,0.9802,
+Q3.9,Identify suppliers for routing reviews,20,3.93565,3.949501,-0.01385,0.9965,,4.247857,4.25491,-0.007053,0.9983,
+Q3.10,Find examples for returns training,575,94.934034,2.137608,92.796426,44.4113,idx_store_sale_line_trading_date,78.370981,8.276808,70.094172,9.4687,idx_store_sale_line_trading_date
+Q4.1,Prepare a product photography list,180,0.122424,0.120691,0.001733,1.0144,,1.102499,1.086758,0.015741,1.0145,
+Q4.2,Check till openings against the shift roster,30,2.249172,2.310827,-0.061656,0.9733,,2.852185,2.691502,0.160684,1.0597,
+Q4.3,Match supplier quotes to the buying sheets,150,0.264853,0.272358,-0.007505,0.9724,,1.990603,1.998997,-0.008395,0.9958,
+Q4.4,Rebuild the supplier payment calendar,945,5.258048,5.232468,0.02558,1.0049,,22.21899,22.157517,0.061473,1.0028,
+Q4.5,Match dock sheets to scheduled deliveries,441,4.800207,4.949046,-0.148838,0.9699,,10.549005,11.297655,-0.74865,0.9337,
+Q4.6,Check what a pick task represents,555,40.686459,40.418615,0.267844,1.0066,,27.020293,36.842306,-9.822014,0.7334,
+Q4.7,Check the delivery estimates given to customers,2997,117.016149,115.549768,1.466381,1.0127,,49.957923,49.295361,0.662563,1.0134,
+Q4.8,Compare rewards across loyalty programs,44608,73.103014,73.987864,-0.88485,0.988,,579.056882,574.477558,4.579323,1.008,
+Q4.9,Review decisions to restock returned items,8849,20.772927,20.975759,-0.202832,0.9903,,120.038229,121.142865,-1.104637,0.9909,
+Q4.10,Separate incoming and outgoing stock requests,643,0.506234,0.539679,-0.033445,0.938,,4.776046,4.860544,-0.084498,0.9826,
+Q5.1,Flag suppliers with no alternate dispatch site on file,24,0.050742,0.052466,-0.001724,0.9671,,0.297366,0.335126,-0.037761,0.8873,
+Q5.2,Fill gaps in the tea towel descriptions,0,0.03737,0.038172,-0.000802,0.979,,0.135433,0.152534,-0.017102,0.8879,
+Q5.3,Check coverage before comparing stores,6,21.804064,0.043807,21.760257,497.7245,idx_store_inventory_daily_store_id_trading_date,19.004659,0.433426,18.571233,43.8475,idx_store_inventory_daily_store_id_trading_date
+Q5.4,Choose the date for a loyalty welcome message,12000,14.01884,14.356951,-0.33811,0.9764,,110.9984,112.396254,-1.397854,0.9876,
+Q5.5,Check till prices against the store’s price list,1672,98.280062,98.262674,0.017388,1.0002,,101.249236,115.289702,-14.040465,0.8782,
+Q5.6,Pick cash transactions for a till review,10,81.937422,18.415685,63.521737,4.4493,idx_store_sale_receipt_trading_date,44.964937,46.907889,-1.942951,0.9586,
+Q5.7,Trace large loyalty awards to receipts,10,441.112298,442.200149,-1.087851,0.9975,,219.694603,225.522302,-5.827699,0.9742,
+Q5.8,Build a supplier shortlist for Newark pickups,1,0.091246,0.091196,4.9e-05,1.0005,,0.186553,0.148542,0.03801,1.2559,
+Q5.9,Recover missing details for the web sales report,0,149.27265,132.406816,16.865834,1.1274,idx_web_order_placed_at_web_order_id,145.132784,136.539415,8.593369,1.0629,idx_web_order_placed_at_web_order_id
+Q5.10,Estimate the work for a supplier invoice review,19,4.386936,4.42741,-0.040474,0.9909,,4.028812,4.065863,-0.037051,0.9909,
+Q6.1,Estimate the volume for a card processing quote,2,91.583515,92.009833,-0.426318,0.9954,,43.787293,45.422385,-1.635093,0.964,
+Q6.2,Check what a latest-tier report would leave out,2,4.179343,4.156141,0.023203,1.0056,,5.418356,5.021426,0.396931,1.079,
+Q6.3,Find room for full-price features,10,9.364987,9.3722,-0.007213,0.9992,,4.89538,4.888815,0.006565,1.0013,
+Q6.4,Reconcile the annual movement in each account,5,142.981495,143.170773,-0.189278,0.9987,,23.294835,23.162089,0.132745,1.0057,
+Q6.5,Decide where to teach the web returns procedure,3,89.222718,89.236322,-0.013603,0.9998,,41.679733,42.234679,-0.554947,0.9869,
+Q6.6,Size a trial for single-unit orders,1,37.001005,132.17077,-95.169765,0.2799,,43.147196,54.912494,-11.765298,0.7857,idx_web_order_placed_at_web_order_id
+Q6.7,Set control totals for a sales dashboard,3,145.175894,74.782837,70.393057,1.9413,idx_store_sale_receipt_trading_date idx_web_order_placed_at_web_order_id,62.053438,26.278341,35.775098,2.3614,idx_store_sale_receipt_trading_date idx_web_order_placed_at_web_order_id
+Q6.8,Build a tea towel list for supplier reviews,6,144.426858,30.086247,114.340611,4.8004,idx_web_order_placed_at_web_order_id,33.259031,25.056763,8.202267,1.3273,idx_web_order_placed_at_web_order_id
+Q6.9,Separate older ranges for the catalog archive,180,0.113006,0.114359,-0.001352,0.9882,,0.947802,0.985124,-0.037322,0.9621,
+Q6.10,Identify suppliers for contingency planning,10,3.718053,3.716916,0.001136,1.0003,,4.21633,4.520836,-0.304506,0.9326,
+Q7.1,Choose items for a replenishment review,12,24.192258,24.081565,0.110692,1.0046,,9.107973,9.123425,-0.015451,0.9983,
+Q7.2,Pick busy stores for a till software trial,2,89.446673,40.426268,49.020405,2.2126,idx_store_sale_receipt_trading_date,43.517773,9.755525,33.762248,4.4608,idx_store_sale_receipt_trading_date
+Q7.3,Choose when to send tracking updates,9,1782.564631,1785.959349,-3.394719,0.9981,,2259.196398,2254.951839,4.244559,1.0019,
+Q7.4,Exclude repeat buyers from a follow-up email,300,21.320978,3.860501,17.460476,5.5229,idx_web_order_placed_at_web_order_id,26.318037,6.172524,20.145512,4.2637,idx_web_order_placed_at_web_order_id
+Q7.5,Choose stock drops to investigate,10,18.320299,26.020278,-7.699979,0.7041,idx_store_inventory_daily_store_id_trading_date,11.359179,9.455526,1.903654,1.2013,idx_store_inventory_daily_store_id_trading_date
+Q7.6,Trace stock movements through the January close,1443,165.349611,164.589196,0.760414,1.0046,,115.779867,108.146608,7.633259,1.0706,
+Q7.7,Put each month’s sales credits in context,12,24.092915,23.90768,0.185235,1.0077,,31.198709,31.172702,0.026007,1.0008,
+Q7.8,Measure how much top accounts contribute,4,152.781752,54.900684,97.881068,2.7829,idx_web_order_placed_at_web_order_id,50.753017,45.989983,4.763035,1.1036,idx_web_order_placed_at_web_order_id
+Q7.9,Set the refund audit sample size,1,23.73848,23.639201,0.099278,1.0042,,26.754891,26.635937,0.118954,1.0045,
+Q7.10,Investigate repeated zero stock balances,28,12.838161,20.081533,-7.243372,0.6393,idx_store_inventory_daily_store_id_trading_date,8.818425,6.828634,1.98979,1.2914,idx_store_inventory_daily_store_id_trading_date
+Q8.1,Rebuild the 2022 loyalty report,4,185.344572,202.24653,-16.901958,0.9164,idx_store_sale_receipt_trading_date,109.225605,92.493403,16.732202,1.1809,idx_store_sale_receipt_trading_date
+Q8.2,Choose stores for a replenishment trial,4,243.049233,235.060752,7.988481,1.034,idx_store_inventory_daily_store_id_trading_date,273.339923,230.925419,42.414504,1.1837,idx_store_sale_line_trading_date
+Q8.3,Decide which missing stock records to investigate,6,1.463553,1.415063,0.04849,1.0343,idx_store_inventory_daily_store_id_trading_date,1.412656,1.362745,0.04991,1.0366,
+Q8.4,Check the till closeout records,9,2484.027238,2508.038404,-24.011166,0.9904,,457.838482,463.826879,-5.988397,0.9871,
+Q8.5,Decide which checkout prices need a review,9,3261.633884,3258.375037,3.258847,1.001,,889.509763,891.491385,-1.981622,0.9978,
+Q8.6,Find dates that need archived price lists,0,0.159381,0.159587,-0.000206,0.9987,,0.164633,0.194161,-0.029528,0.8479,
+Q8.7,Check purchase costs across the new year,894,50.036199,49.862141,0.174058,1.0035,,212.527713,212.083917,0.443796,1.0021,
+Q8.8,Check the year-end cash plan,4,514.404631,516.425941,-2.02131,0.9961,,787.243092,790.584158,-3.341067,0.9958,
+Q8.9,Review a possible duplicate loyalty account,3,0.374423,0.398659,-0.024236,0.9392,,0.744566,0.726279,0.018288,1.0252,
+Q8.10,Plan next year’s loyalty benefits,6,11.013757,10.993393,0.020364,1.0019,,8.585624,8.531275,0.054348,1.0064,
+Q9.1,Validate web sales on the dispatch dashboard,3,587.879827,540.972782,46.907045,1.0867,idx_outbound_shipment_line_web_order_id_order_line_no,388.813067,282.339349,106.473719,1.3771,idx_outbound_shipment_line_web_order_id_order_line_no
+Q9.2,Avoid counting the same shopper in two audiences,3,200.986434,197.517645,3.468789,1.0176,idx_web_order_placed_at_web_order_id,82.164901,71.0616,11.103302,1.1562,idx_web_order_placed_at_web_order_id
+Q9.3,Check whether promotion codes capture discounts,4,500.88971,494.795957,6.093752,1.0123,,132.889667,81.907633,50.982034,1.6224,idx_store_sale_line_trading_date
+Q9.4,Decide where to check the stock counts,23,77.353981,77.209491,0.144489,1.0019,,162.752324,164.035125,-1.282801,0.9922,
+Q9.5,Check when a purchase line can be closed,10375,238.65699,262.231195,-23.574205,0.9101,idx_goods_receipt_line_order_id_order_line_no,337.643087,339.686498,-2.04341,0.994,
+Q9.6,Check that checkout preserves item quantities,377039,1080.278422,1081.070946,-0.792524,0.9993,,4838.888053,4849.650489,-10.762437,0.9978,
+Q9.7,Check for journal errors that cancel out,12,42.877209,42.66209,0.215118,1.005,,33.196464,33.625069,-0.428605,0.9873,
+Q9.8,Shortlist products for a shared display,10,627.862858,695.589044,-67.726187,0.9026,idx_store_sale_line_trading_date,1366.003913,1273.859259,92.144654,1.0723,idx_store_sale_line_trading_date
+Q9.9,Reconcile split payments to basket totals,8,338.526414,208.508319,130.018095,1.6236,idx_store_sale_line_trading_date,165.734578,126.530166,39.204412,1.3098,idx_store_sale_line_trading_date
+Q9.10,Choose products for a returns review,10,354.489119,397.18354,-42.694422,0.8925,idx_store_sale_line_trading_date,104.016397,52.382735,51.633662,1.9857,idx_store_sale_line_trading_date
+Q10.1,Check which supplier charges need a second look,93115,313.662248,312.381677,1.280571,1.0041,,1114.384553,1118.501643,-4.11709,0.9963,
+Q10.2,Check the supplier payment scorecard,2,337.453305,336.117399,1.335905,1.004,,301.72605,313.153346,-11.427295,0.9635,
+Q10.3,Trace store payments from the till to the bank,106821,6843.110518,6810.051634,33.058884,1.0049,,12382.339051,12273.869003,108.470048,1.0088,
+Q10.4,Decide whether to revisit signed stock corrections,1,14.374331,14.405598,-0.031267,0.9978,,19.017137,19.249845,-0.232708,0.9879,
+Q10.5,Choose the count to use when raising a supplier claim,1,144.874983,144.616044,0.258939,1.0018,,103.681117,103.916961,-0.235844,0.9977,
+Q10.6,Check that restocked returns reach inventory,2,224.406654,224.172573,0.234081,1.001,,393.487194,399.969295,-6.482101,0.9838,
+Q10.7,Explain why monthly refund reports differ,12,346.144272,346.080923,0.063348,1.0002,,1358.669874,1351.638986,7.030888,1.0052,
+Q10.8,Decide when support can confirm a refund,2,468.699859,471.848668,-3.14881,0.9933,,441.324558,441.028605,0.295953,1.0007,
+Q10.9,Decide which warehouse team should investigate,10,1392.169328,1385.312555,6.856772,1.0049,,1772.511382,1779.14068,-6.629298,0.9963,
+Q10.10,Set a rule for closing web order lines,4,1156.774529,1240.983563,-84.209034,0.9321,idx_outbound_shipment_line_web_order_id_order_line_no,1335.717697,1355.793994,-20.076297,0.9852,

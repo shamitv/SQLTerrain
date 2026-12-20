@@ -51,7 +51,7 @@ After adding the six [secondary indexes](../database-types.md#secondary-indexes)
 | Small | 7,458,816 | 3,170,304 |
 | Full | 10,645,504 | 4,423,680 |
 
-The earlier timing and standard volume results predate these indexes. The smoke run measures correctness and preview storage. Standard load times and query performance with the six indexes remain unmeasured.
+The earlier timing and standard volume results predate these indexes. The smoke run measures correctness and preview storage. See the [standard small benchmark](../../../docs/plans/warehouse-implementation/14-calibration-and-scale/index-benchmark/README.md) for paired query timings and measured index sizes at the nine-store scale.
 
 ## Standard volume within a 200 GB budget
 
@@ -61,4 +61,4 @@ All 2,268 comparisons passed on three seeds per scale, including the held-back s
 
 ## Remaining checks
 
-Generate and measure both standard full variants. Rebuild the standard small databases from verified inputs with the six indexes. Load, package and cleanly restore all eight indexed databases and complete the [release procedure](release.md) for the entire matrix. Retain 1.2.0 as the published benchmark release. The local files under `build/release/budget200/` are development evidence.
+The four standard small databases were rebuilt from verified archives with the six indexes for benchmarking. Complete clean release restores and business audits on the indexed packages. Generate and measure both standard full variants and complete the [release procedure](release.md) for the entire matrix. Retain 1.2.0 as the published benchmark release. The local files under `build/release/budget200/` and `build/release/small-index-SxHACfpA/` are development evidence.
