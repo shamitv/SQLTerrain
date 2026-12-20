@@ -3,13 +3,18 @@ import sqlite3
 import unittest
 from collections import Counter
 from datetime import date, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unicodedata import normalize
 from unittest.mock import Mock
 
+from tools.generate_warehouse import generate
+from tools.load_warehouse import Bundle, _load
 from tools.reference_bundle import RowSpool
 from tools.reference_population import Draws, local_instant
 from tools.simulation.config import resolve
-from tools.simulation.diagnostics import _repeat
+from tools.simulation.customer_checks import check
+from tools.simulation.diagnostics import _repeat, summarize
 from tools.simulation.market import ROOT
 from tools.simulation.people import ALDER, REGIONAL, _cohorts, _enrollment_name, build_people
 from tools.simulation.places import NORTHEAST, PLACES, store_address, store_name
@@ -147,6 +152,37 @@ class SimPeopleTest(unittest.TestCase):
                          ["Silver", "Silver", "Gold"])
         self.assertEqual([r["earned_points"] for r in spool.records("loyalty_points_statement")], [500, 250])
         self.assertEqual(len(list(spool.records("customer_tier_history", (ALDER, "4817")))), 2)
+
+    def test_pilot_checkout_and_customer_audit(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "pilot"
+            generate(source, "small", catalog_version="2.0.0", preset="pilot")
+            _load(db, Bundle(source), None, lambda _: None)
+        customers = check(db, False)
+        report = summarize(db, False)
+        visits = report["repeat_purchase_90_days"]
+        self.assertEqual(visits["identified_customers"], visits["incomplete_follow_up"])
+        self.assertIsNone(visits["repeat_pct"])
+        self.assertGreater(visits["guest_purchases"], 0)
+        self.assertGreater(report["receipts_per_open_store_day"]["without_receipts"], 0)
+        self.assertEqual(sum(report["web_order_hour_eastern"].values()), customers["web_orders"])
+        line = db.execute("""
+            SELECT x.sku, x.selected_qty, p.option_code, c.opened_at < o.placed_at
+            FROM web_checkout c JOIN web_checkout_line x USING (checkout_id, web_order_id)
+            JOIN web_checkout_delivery_option p USING (checkout_id)
+            JOIN web_order o USING (web_order_id) WHERE o.web_order_id = 'WB-20230525-00000'
+        """).fetchall()
+        self.assertEqual(line, [("AH-00001", 2, "collect", 1)])
+        db.execute("SAVEPOINT corrupt")
+        db.execute("UPDATE web_checkout_line SET selected_qty = 1 WHERE web_order_id = 'WB-20230525-00000'")
+        with self.assertRaisesRegex(ValueError, "selected items"):
+            check(db, False)
+        db.execute("ROLLBACK TO corrupt")
+        db.execute("UPDATE location_address SET postal_code = '00000' WHERE location_id = 1000")
+        with self.assertRaisesRegex(ValueError, "unknown site locality"):
+            check(db, False)
 
     def test_repeat_uses_distinct_days_and_includes_day_ninety(self):
         db = sqlite3.connect(":memory:")

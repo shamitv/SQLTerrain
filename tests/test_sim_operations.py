@@ -3,11 +3,16 @@
 from contextlib import closing
 from datetime import date, datetime
 from decimal import Decimal
+from pathlib import Path
 import sqlite3
+from tempfile import TemporaryDirectory
 import unittest
 
+from tools.generate_warehouse import generate
+from tools.load_warehouse import Bundle, load_sqlite
 from tools.reference_bundle import RowSpool
 from tools.reference_population import Draws, ZONE, local_instant
+from tools.simulation.financial_checks import check
 from tools.simulation.market import END, ROOT
 from tools.simulation.operations import Operations
 from tools.warehouse_contract import encode_row, load_catalog
@@ -126,3 +131,35 @@ class OperationsTest(unittest.TestCase):
         for table in ("web_payment_settlement", "parcel_delivery_attempt", "carrier_performance_review",
                       "tender_settlement_batch", "bank_statement_line"):
             self.assertFalse(self.rows(table))
+
+
+class FinancialChecksTest(unittest.TestCase):
+    def test_reconciliation_detects_individual_document_changes(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        generate(root / "input", "small", 2002, "v01", "2.0.0", preset="pilot")
+        path = root / "warehouse.sqlite"
+        load_sqlite(Bundle(root / "input"), path, lambda *args: None, lambda stage: None)
+        db = self.enterContext(closing(sqlite3.connect(path)))
+        result = check(db, False)
+        self.assertGreater(result["pending_tenders"], 0)
+        self.assertGreater(result["split_tenders"], 0)
+        self.assertEqual(result["deposited_cents"] + result["pending_tender_cents"], result["tender_cents"])
+        self.assertEqual(result["debit_cents"], result["credit_cents"])
+        self.assertEqual(result["posted_refunds"], result["refunds"])
+        self.assertEqual(result["pending_refunds"] + result["settled_refunds"], result["refunds"])
+        edits = (
+            ("receipt tender", "UPDATE store_receipt_tax SET tax_amount=tax_amount+1 WHERE till_no='03'"),
+            ("individual cleared tender", "UPDATE tender_settlement_item SET cleared_amount=cleared_amount-1"),
+            ("bank deposit", "DELETE FROM cash_reconciliation"),
+            ("journal balance", "UPDATE ledger_line SET debit_amount=debit_amount+1 WHERE account_code='sales_returns'"),
+            ("refund authorization", "UPDATE refund_settlement SET settled_amount=settled_amount+1"),
+            ("returned quantity", "UPDATE return_line SET returned_qty=99"),
+            ("web order fulfillment", "UPDATE web_payment_charge SET charged_amount=charged_amount+1"),
+            ("daily web journal", "UPDATE ledger_entry SET posting_date='2023-05-27' WHERE entry_id='JE-2023-05-26-web_shop'"),
+        )
+        for reason, statement in edits:
+            with self.subTest(change=reason):
+                self.assertGreater(db.execute(statement).rowcount, 0)
+                with self.assertRaisesRegex(ValueError, reason):
+                    check(db, False)
+                db.rollback()

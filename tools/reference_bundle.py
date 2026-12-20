@@ -12,6 +12,8 @@ from .warehouse_contract import load_catalog, render_row, scratch_database, vali
 
 
 class RowSpool:
+    batch_size = 1024
+
     def __init__(self, database, tables):
         self.database = database
         self.columns = {}
@@ -39,7 +41,7 @@ class RowSpool:
         row = dict(zip(self.columns[name], values, strict=True))
         pending = self.pending[name]
         pending.append((*[values[i] for i in self.keys[name]], render_row(row)))
-        if len(pending) >= 1024:
+        if len(pending) >= self.batch_size:
             self.flush(name)
 
     def add_row(self, name, row):
