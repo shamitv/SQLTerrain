@@ -1,0 +1,12 @@
+Author fictional US homeware copy for Alder House. The review period spans 2002
+through 2025, so keep every name, campaign and description usable from 2002.
+Respond with a single JSON object and a new version string retail-<revision>.
+Include brands (uppercase code to name, ALDER = Alder House), collections
+(96 names, first Harbor Stripe), suppliers (72 name stems, trade added later),
+campaigns (twelve monthly themes in January to December order), streets
+(128 fictional street names including suffixes, no address numbers), and copy
+(one short sentence per family code using only its title as inspiration).
+Keep names distinctive. Suggest uses for each article without claims about
+quality, safety, origin or environmental impact. Omit material, color, size,
+prices, dates, IDs, purchasing or sales details, personal data and case clues.
+Return creative text only. Do not change family rules or supply figures.

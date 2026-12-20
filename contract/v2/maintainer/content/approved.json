@@ -1,0 +1,12 @@
+{
+  "version": "retail-1",
+  "author": "OpenAI GPT-6 (Codex)",
+  "source": "Original fictional names and copy for Alder House. No customer records or external catalogs.",
+  "prompt": "prompt-1.txt",
+  "review": "Codex review of all entries for family fit and suitability across 2002–2025. Approved for the simulation only.",
+  "sha256": {
+    "prompt-1.txt": "d53381ab44e8fc2cfb9fac50004f0c4df2afd9b22fc6f1478e1c8abc7bffb065",
+    "families-1.csv": "c34392bd4b19ba1dca55af10cfeac2a2e68507504f73920caee1c97a02ab375c",
+    "retail-1.json": "8f51960a81b6df67bdfeea81798372c525ba7503a3dd7e53bf42521fe9449044"
+  }
+}
