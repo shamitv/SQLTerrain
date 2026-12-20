@@ -64,3 +64,5 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-20 · 06.3–06.4.** Examples 5.9, 7.7 and 8.8 now look up distinct checkout order IDs, total sales credits by period and restrict the invoice comparison to four month-ends. Preserve ordered answers across both profiles and variants. The 1.2.0 release handoff is unchanged.
 
 **2026-12-20 · 06.3–06.4.** For [example 10.6](../../../examples/difficulty_10.md#6-check-that-restocked-returns-reach-inventory), look up each confirmed movement by ID and sum it once only when the return, line and location agree. Keep missing movements separate from confirmed quantities that sum to zero.
+
+**2026-12-20 · 06.4** Keep the original 1.2.0 dump inventory. The [shared check](../../../../tools/release_evidence.py#L48) requires approved standalone index headers and statements only when Phase 15 passes 2.0.0.

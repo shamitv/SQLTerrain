@@ -12,7 +12,8 @@ import tarfile
 from tools.load_warehouse import Bundle
 from tools.package_release import docs
 from tools.verify_database_pairs import PRIVATE_TOKENS, verify_database_pairs
-from tools.warehouse_contract import _require
+from tools.warehouse_contract import ContractError, _require
+from tools.warehouse_sql import index_ddl, index_definitions
 
 
 def digest(path):
@@ -44,11 +45,18 @@ def compare_rebuilds(source, work, profile, variant):
             "manifest_sha256": hashes["maintainer/manifest.json"]}
 
 
-def dump_metadata(path):
+def dump_metadata(path, catalog_version="1.2.0"):
     """Compare the exported SQL outside COPY data and check the allowed relation inventory."""
     statements = []
     copies = []
     allowed_objects = {b"SCHEMA", b"TABLE", b"CONSTRAINT", b"FK CONSTRAINT"}
+    # Match each pg_dump header to its own statement, regardless of dump order.
+    remaining = {
+        f"-- Name: {name}; Type: INDEX; Schema: warehouse; Owner: -\n".encode():
+            (index_ddl(name, table, columns, "postgresql", schema_sql="warehouse") + ";\n").encode()
+        for name, (table, columns) in index_definitions(catalog_version).items()
+    }
+    pending = None
     reading_data = False
     with path.open("rb") as stream:
         for line in stream:
@@ -56,10 +64,17 @@ def dump_metadata(path):
                 if line == b"\\.\n":
                     reading_data = False
                 continue
-            if line.startswith(b"-- Name: "):
+            if pending is not None and line.strip() not in (b"", b"--"):
+                _require(line == pending, f"{path}: expected {pending!r}, found {line!r}")
+                pending = None
+            elif line in remaining:
+                pending = remaining.pop(line)
+            elif line.startswith(b"-- Name: "):
                 identity = re.fullmatch(rb"-- Name: .+; Type: (.+); Schema: (?:warehouse|-); Owner: -\n", line)
                 _require(identity is not None and identity[1] in allowed_objects,
                          f"{path}: unexpected object metadata {line!r}")
+            elif re.match(rb"\s*CREATE\s+(?:UNIQUE\s+)?INDEX\b", line, re.IGNORECASE):
+                raise ContractError(f"{path}: unexpected index statement {line!r}")
             if line.startswith(b"COPY "):
                 table = re.fullmatch(rb"COPY warehouse\.([a-z0-9_]+) \(.+\) FROM stdin;\n", line)
                 _require(table is not None, f"{path}: unexpected COPY target")
@@ -68,6 +83,8 @@ def dump_metadata(path):
             if not line.startswith((b"\\restrict ", b"\\unrestrict ")):
                 statements.append(line)
     _require(not reading_data, f"{path}: truncated COPY")
+    _require(pending is None, f"{path}: missing index statement {pending!r}")
+    _require(not remaining, f"{path}: missing index definitions {list(remaining)!r}")
     return b"".join(statements), sorted(copies)
 
 

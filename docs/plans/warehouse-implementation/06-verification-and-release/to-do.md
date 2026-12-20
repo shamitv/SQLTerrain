@@ -29,3 +29,5 @@ The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) r
 **2026-12-20 · 06.3–06.4.** Verified examples 5.9, 7.7 and 8.8 against their previous SQL on all four retained 1.2.0 SQLite databases and all four 2.0 previews. Keep the cross-engine replay in [Phase 15](../15-simulation-release/status.md).
 
 **2026-12-20 · 06.3–06.4.** Verified 10.6 against its previous SQL on four 1.2.0 SQLite databases, four 2.0 previews and the 2.0 standard small v01 restore. Repeat the PostgreSQL comparison in [Phase 15](../15-simulation-release/status.md).
+
+**2026-12-20 · 06.4** The [dump tests](../../../../tests/test_sim_index_dump.py) cover both policies. Use the versioned check again on the standard 2.0 exports.

@@ -32,3 +32,5 @@ Blockers: None known.
 **2026-12-20 · 06.3–06.4.** SQLite query plans confirmed fewer repeated scans for 5.9, 7.7 and 8.8. Their columns and ordered rows matched the prior SQL on all eight SQLite databases. All 400 preview results matched the saved hashes in `build/release/simulation/rehearsal/maintainer/reports/examples-*.json`. No release blocker. [Phase 15](../15-simulation-release/status.md) tracks the PostgreSQL replay.
 
 **2026-12-20 · 06.3–06.4.** Revised 10.6 after a slow PostgreSQL join. SQLite preserved all nine ordered results, including 41,044 store and 18,938 web lines in the standard small v01 restore. A separate read-only test covered repeated decisions, early and duplicate confirmations, missing movements, wrong links and sites, and offsetting quantities. No 1.2.0 blocker. [Phase 15](../15-simulation-release/status.md) tracks the PostgreSQL timing.
+
+**2026-12-20 · 06.4** All four indexed preview dumps passed and all four earlier 2.0 dumps failed the new index check. The 1.2.0 validator still rejects standalone index metadata. Continue [standard delivery checks](../15-simulation-release/to-do.md) in Phase 15.
