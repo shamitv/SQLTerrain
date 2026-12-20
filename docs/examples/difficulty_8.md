@@ -222,15 +222,24 @@ Only lines with a quote approved and effective by the order date for the same su
 > I’m checking whether our year-end cash plan allowed enough for supplier payments. At each month-end from October 2022 through January 2023, how many scheduled USD installments still had a balance, and how much did we owe in total? Include installments that weren’t due yet.
 
 ```sql
-WITH balances AS (
+WITH periods AS MATERIALIZED (
+    SELECT period_id, starts_on, ends_before
+    FROM accounting_period
+    WHERE starts_on >= '2022-10-01' AND starts_on < '2023-02-01'
+),
+daily_payments AS (
+    SELECT schedule_id, paid_on, SUM(paid_amount) AS paid_amount
+    FROM supplier_remittance
+    GROUP BY schedule_id, paid_on
+),
+balances AS (
     SELECT p.period_id, p.starts_on, d.schedule_id, d.due_amount,
            COALESCE(SUM(r.paid_amount), 0) AS paid_to_date
-    FROM accounting_period AS p
+    FROM periods AS p
     JOIN supplier_invoice AS i ON i.invoice_on < p.ends_before AND i.currency = 'USD'
     JOIN payable_due_schedule AS d ON d.invoice_id = i.invoice_id
-    LEFT JOIN supplier_remittance AS r
+    LEFT JOIN daily_payments AS r
       ON r.schedule_id = d.schedule_id AND r.paid_on < p.ends_before
-    WHERE p.starts_on >= '2022-10-01' AND p.starts_on < '2023-02-01'
     GROUP BY p.period_id, p.starts_on, d.schedule_id, d.due_amount
 )
 SELECT period_id,
@@ -242,7 +251,7 @@ GROUP BY period_id, starts_on
 ORDER BY starts_on, period_id;
 ```
 
-Each month-end uses only invoices and payments dated before the next period. Adding payments per installment first keeps a partial payment from duplicating the original amount. Compare each balance with that month’s cash plan since an unpaid installment can carry into later months.
+The first step keeps just the four month-ends under review. Each uses only invoices and payments dated before the next period. Sum payments by installment and day before comparing them with the amount due. An unpaid installment can carry into later months.
 
 ## 9. Review a possible duplicate loyalty account
 

@@ -55,7 +55,12 @@ The window totals claims against each receipt line across all invoices. Two invo
 > Before I publish our on-time payment figures, how many supplier invoices have a payment schedule that adds up to the bill? Of those, how many did we pay in full by every installment deadline? Break the figures out by currency.
 
 ```sql
-WITH billed AS (
+WITH daily_payments AS (
+    SELECT schedule_id, paid_on, SUM(paid_amount) AS paid_amount
+    FROM supplier_remittance
+    GROUP BY schedule_id, paid_on
+),
+billed AS (
     SELECT invoice_id, SUM(line_amount) AS bill
     FROM supplier_invoice_line
     GROUP BY invoice_id
@@ -66,7 +71,7 @@ installments AS (
                AS paid_by_due_date,
            SUM(r.paid_amount) AS paid_to_date
     FROM payable_due_schedule AS d
-    LEFT JOIN supplier_remittance AS r ON r.schedule_id = d.schedule_id
+    LEFT JOIN daily_payments AS r ON r.schedule_id = d.schedule_id
     GROUP BY d.invoice_id, d.schedule_id, d.due_amount
 ),
 scheduled AS (
@@ -241,36 +246,31 @@ Sum putaway quantities across bins for each receipt and lot. When several receip
 > Can I rely on a restock decision to update stock at the returns counter? For store and web purchases separately, how many lines marked for restocking have a confirmed movement for the full quantity at that location? Separate quantity differences from cases where we can’t find a matching movement.
 
 ```sql
-WITH decisions AS (
-    SELECT c.return_id, c.line_no, d.disposition_id, d.decided_at
+WITH confirmations AS (
+    SELECT disposition_id, movement_id, MAX(confirmed_at) AS last_confirmed_at
+    FROM return_restock_confirmation
+    GROUP BY disposition_id, movement_id
+),
+decisions AS (
+    SELECT DISTINCT c.return_id, c.line_no, f.movement_id
     FROM return_condition_check AS c
     JOIN return_disposition AS d ON d.check_id = c.check_id
+    LEFT JOIN confirmations AS f
+      ON f.disposition_id = d.disposition_id AND f.last_confirmed_at >= d.decided_at
     WHERE d.disposition_code = 'restock'
-),
-confirmed AS (
-    SELECT DISTINCT d.return_id, d.line_no, f.movement_id
-    FROM decisions AS d
-    JOIN return_restock_confirmation AS f
-      ON f.disposition_id = d.disposition_id AND f.confirmed_at >= d.decided_at
-),
-movements AS (
-    SELECT c.return_id, c.line_no, m.location_id, SUM(m.quantity_delta) AS restored
-    FROM confirmed AS c
-    JOIN stock_movement AS m
-      ON m.movement_id = c.movement_id AND m.return_id = c.return_id
-     AND m.return_line_no = c.line_no
-    GROUP BY c.return_id, c.line_no, m.location_id
 ),
 review AS (
     SELECT CASE WHEN l.web_order_id IS NOT NULL AND l.sale_source_id IS NULL THEN 'web'
                 WHEN l.sale_source_id IS NOT NULL AND l.web_order_id IS NULL THEN 'store'
                 ELSE 'unclear' END AS origin,
-           l.returned_qty, m.restored
-    FROM (SELECT DISTINCT return_id, line_no FROM decisions) AS d
+           l.returned_qty,
+           SUM(CASE WHEN m.return_id = l.return_id AND m.return_line_no = l.line_no
+                     AND m.location_id = h.location_id THEN m.quantity_delta END) AS restored
+    FROM decisions AS d
     JOIN return_line AS l ON l.return_id = d.return_id AND l.line_no = d.line_no
     JOIN return_header AS h ON h.return_id = l.return_id
-    LEFT JOIN movements AS m
-      ON m.return_id = l.return_id AND m.line_no = l.line_no AND m.location_id = h.location_id
+    LEFT JOIN stock_movement AS m ON m.movement_id = d.movement_id
+    GROUP BY l.return_id, l.line_no, l.web_order_id, l.sale_source_id, l.returned_qty
 )
 SELECT origin, COUNT(*) AS return_lines,
        SUM(CASE WHEN restored = returned_qty THEN 1 ELSE 0 END) AS supported,
@@ -281,7 +281,7 @@ GROUP BY origin
 ORDER BY origin;
 ```
 
-Count each confirmed movement once, even if several confirmations refer to it. The signed quantity shows the change to inventory. A line with no matching movement may lack confirmation or have a movement at another site, so check both before adjusting stock.
+A movement qualifies if at least one confirmation came at or after the restock decision. Count it once per return line, even across repeated decisions. Sum signed quantities only when the movement names the same return, line and location. The left joins keep lines with no confirmation. A missing match leaves the sum null, while matching movements that cancel out produce zero.
 
 ## 7. Explain why monthly refund reports differ
 

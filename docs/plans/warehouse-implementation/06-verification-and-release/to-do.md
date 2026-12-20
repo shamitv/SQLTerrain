@@ -23,3 +23,9 @@ The [release handoff](../../../../contract/v1.2/maintainer/release-handoff.md) r
 **2026-12-13 · 06.3–06.4.** Reviewed all 100 staff requests against their queries and interpretations. Confirmed five corporate and five operational requests per level, 38 working links and matching results for all 400 cross-engine comparisons. Repeat the role, scope and database checks when examples or source tables change.
 
 **2026-12-13 · 06.3–06.4.** Verified the README amounts, counts and links for the [dispatch dashboard](../../../examples/difficulty_9.md#1-validate-web-sales-on-the-dispatch-dashboard) and [refund confirmations](../../../examples/difficulty_10.md#8-decide-when-support-can-confirm-a-refund). Recheck the figures and section links when these queries, headings or release inputs change.
+
+**2026-12-20 · 06.2–06.5** The original packaging defaults and published figures remain on 1.2.0. Version 2.0 supplies separate ordinary documents. Examples 5.7, 8.8 and 10.2 now aggregate before joining. All three matched their previous results on 1.2.0 small v01 and the 2.0 preview. The preview produced 400 matching cross-engine comparisons. Continue the new work in [Phase 15](../15-simulation-release/status.md).
+
+**2026-12-20 · 06.3–06.4.** Verified examples 5.9, 7.7 and 8.8 against their previous SQL on all four retained 1.2.0 SQLite databases and all four 2.0 previews. Keep the cross-engine replay in [Phase 15](../15-simulation-release/status.md).
+
+**2026-12-20 · 06.3–06.4.** Verified 10.6 against its previous SQL on four 1.2.0 SQLite databases, four 2.0 previews and the 2.0 standard small v01 restore. Repeat the PostgreSQL comparison in [Phase 15](../15-simulation-release/status.md).

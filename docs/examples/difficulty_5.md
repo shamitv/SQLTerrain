@@ -133,20 +133,22 @@ The full receipt key retrieves the currency even when stores reuse receipt numbe
 > I’m checking whether unusually large points awards agree with the purchases behind them. Can you pull the ten largest awards that exceeded their own program’s average and include the receipt details?
 
 ```sql
+WITH averages AS (
+    SELECT program_id, AVG(points) AS mean_points
+    FROM loyalty_points_award
+    GROUP BY program_id
+)
 SELECT a.award_id, p.program_name, a.points, a.source_id,
        a.store_id, a.till_no, a.trading_date, a.receipt_no
 FROM loyalty_points_award AS a
 JOIN loyalty_program AS p ON p.program_id = a.program_id
-WHERE a.points > (
-    SELECT AVG(b.points)
-    FROM loyalty_points_award AS b
-    WHERE b.program_id = a.program_id
-)
+JOIN averages AS b ON b.program_id = a.program_id
+WHERE a.points > b.mean_points
 ORDER BY a.points DESC, a.award_id
 LIMIT 10;
 ```
 
-The correlated subquery computes the average for the award’s own program. The final ranking spans all qualifying awards, so one program could fill the entire sample. The receipt fields let the auditor check the underlying sale.
+The first step computes one average per program. Each award joins to its own program’s average once. The final ranking spans all qualifying awards, so one program could fill the entire sample. The receipt fields let the auditor check the underlying sale.
 
 ## 8. Build a supplier shortlist for Newark pickups
 
@@ -177,19 +179,23 @@ One qualifying site is enough for `EXISTS`, so repeated approvals cannot duplica
 > I need to break January 2023 orders down by the device shoppers used. Which orders have no checkout record? Send me the order IDs, times and source so the web team can try to recover the details.
 
 ```sql
+WITH checkout_orders AS (
+    SELECT DISTINCT web_order_id
+    FROM web_checkout
+)
 SELECT o.web_order_id, o.placed_at, o.source_id
 FROM web_order AS o
 WHERE o.placed_at >= '2023-01-01T00:00:00.000000Z'
   AND o.placed_at < '2023-02-01T00:00:00.000000Z'
   AND NOT EXISTS (
       SELECT 1
-      FROM web_checkout AS c
+      FROM checkout_orders AS c
       WHERE c.web_order_id = o.web_order_id
   )
 ORDER BY o.placed_at, o.web_order_id;
 ```
 
-`NOT EXISTS` keeps an order only when the checkout search returns no match. These orders still belong in the sales report. Keep their device unknown unless the web team can recover it.
+The first step lists each order ID found at checkout once. `NOT EXISTS` returns January orders absent from that list. Keep those orders in the sales report with an unknown device. An empty result means every January order has a checkout record.
 
 ## 10. Estimate the work for a supplier invoice review
 
