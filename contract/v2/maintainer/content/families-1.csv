@@ -1,0 +1,31 @@
+code,department,category,family,title,size,finish_group,materials,trade,first_year,low_cents,high_cents,case_units,unit_g,case_mm
+TEA,Kitchen,Kitchen Linens,tea towels,Cotton Tea Towel,18 × 28 in,woven,COTTON:100,textiles,2002,399,899,24,110,390x300x200
+PLATE,Dining,Tableware,side plates,Stoneware Side Plate,8 in,glaze,STONEWARE:100,ceramics,2002,449,1099,12,420,260x260x195
+QUILT,Bed & Bath,Bedding,quilts,Cotton Quilt,Queen,woven,COTTON:100,textiles,2002,5499,12999,2,2400,585x460x320
+CANDLE,Home Decor,Home Fragrance,jar candles,Jar Candle,7 oz,scent,WAX:53|GLASS:46|COTTON:1,fragrance,2002,799,1999,12,375,370x280x130
+BASKET,Storage,Closet Organizers,woven baskets,Handled Seagrass Basket,16 in,natural,SEAGRASS:92|COTTON:8,basketry,2002,1199,2999,4,890,455x380x500
+POT,Kitchen,Cookware,saucepans,Lidded Saucepan,2 qt,enamel,STEEL:90|ENAMEL:10,metalwork,2002,1799,3899,4,1200,420x270x500
+MUG,Dining,Drinkware,coffee mugs,Stoneware Mug,12 fl oz,glaze,STONEWARE:100,ceramics,2002,449,999,12,330,410x370x140
+BATH,Bed & Bath,Bath Linens,bath towels,Terry Bath Towel,27 × 54 in,woven,COTTON:100,textiles,2002,899,1899,12,510,540x355x405
+VASE,Home Decor,Decorative Objects,bud vases,Ceramic Bud Vase,7 in,glaze,STONEWARE:100,ceramics,2002,799,1899,6,530,395x275x220
+JAR,Storage,Pantry Storage,pantry jars,Glass Pantry Jar,64 fl oz,lid,GLASS:90|STEEL:10,glassware,2002,699,1599,6,990,480x325x260
+APRON,Kitchen,Kitchen Linens,aprons,Canvas Apron,Adult,woven,COTTON:100,textiles,2002,999,2299,12,270,410x320x200
+NAPKIN,Dining,Table Linens,napkins,Hemmed Dinner Napkin,20 × 20 in,woven,LINEN:55|COTTON:45,textiles,2002,299,799,24,65,310x300x195
+CASE,Bed & Bath,Bedding,pillowcases,Percale Pillowcase,Standard,woven,COTTON:100,textiles,2002,699,1599,12,145,330x260x205
+COVER,Home Decor,Soft Furnishings,cushion covers,Woven Cushion Cover,18 × 18 in,woven,COTTON:90|LINEN:10,textiles,2002,1199,2299,12,195,315x275x250
+HOOK,Storage,Entryway,wall hooks,Double Coat Hook,5 in,hardware,IRON:100,metalwork,2002,399,999,12,170,340x240x200
+KETTLE,Kitchen,Cookware,stovetop kettles,Stovetop Kettle,2 qt,metal,STEEL:93|RESIN:7,metalwork,2002,2499,6999,4,1175,520x520x285
+BOWL,Dining,Tableware,soup bowls,Stoneware Soup Bowl,20 fl oz,glaze,STONEWARE:100,ceramics,2002,599,1199,8,560,400x210x230
+MAT,Bed & Bath,Bath Linens,bath mats,Tufted Bath Mat,20 × 32 in,woven,COTTON:100,textiles,2002,1499,2899,8,730,540x435x300
+THROW,Home Decor,Soft Furnishings,throws,Fringed Throw,50 × 60 in,woven,WOOL:80|COTTON:20,textiles,2002,2699,7699,4,980,460x420x350
+TRAY,Storage,Entryway,catchall trays,Catchall Tray,10 in,wood,ASH:100,woodwork,2002,999,1999,6,390,310x245x255
+TRIVET,Kitchen,Cookware,trivets,Cast Iron Trivet,8 in,enamel,IRON:95|ENAMEL:5,metalwork,2002,899,1999,6,880,290x260x180
+PITCHER,Dining,Drinkware,pitchers,Glass Pitcher,48 fl oz,glass,GLASS:100,glassware,2002,1299,2499,4,1150,430x400x310
+SHEET,Bed & Bath,Bedding,fitted sheets,Fitted Cotton Sheet,Queen,woven,COTTON:100,textiles,2002,1999,4999,6,870,490x385x330
+FRAME,Home Decor,Decorative Objects,picture frames,Tabletop Picture Frame,5 × 7 in,wood,ASH:65|GLASS:35,woodwork,2002,899,1899,8,480,330x275x320
+HAMPER,Storage,Closet Organizers,hampers,Lidded Laundry Hamper,22 in,natural,SEAGRASS:85|COTTON:15,basketry,2002,2599,5399,1,2200,515x410x625
+PAN,Kitchen,Cookware,skillets,Enamel Skillet,10 in,enamel,IRON:92|ENAMEL:8,metalwork,2002,2499,5999,4,2300,490x310x300
+BOARD,Dining,Serveware,cheese boards,Handled Cheese Board,14 in,wood,ASH:100,woodwork,2002,1399,2799,6,810,445x315x250
+CURTAIN,Bed & Bath,Bath Linens,shower curtains,Cotton Shower Curtain,72 × 72 in,woven,COTTON:100,textiles,2002,1999,3999,6,880,470x345x315
+DIFFUSER,Home Decor,Home Fragrance,reed diffusers,Reed Diffuser,4 fl oz,scent,GLASS:63|OIL:34|RATTAN:3,fragrance,2008,1199,2799,8,335,360x205x345
+CANISTER,Storage,Pantry Storage,tea canisters,Tea Canister,24 fl oz,glaze,STONEWARE:95|CORK:5,ceramics,2002,899,1899,6,560,380x255x205

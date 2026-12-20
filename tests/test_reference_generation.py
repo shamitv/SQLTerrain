@@ -25,7 +25,7 @@ class ReferenceGenerationTest(unittest.TestCase):
             parent = Path(directory) / "absent"
             for arguments in (
                 {"profile": "unknown"}, {"profile": "small", "seed": 2**63},
-                {"profile": "full", "variant": "unknown"}, {"profile": "full", "catalog_version": "2.0.0"},
+                {"profile": "full", "variant": "unknown"}, {"profile": "full", "catalog_version": "99.0.0"},
             ):
                 with self.subTest(**arguments), self.assertRaises(ValueError):
                     generate(parent / "bundle", **arguments)

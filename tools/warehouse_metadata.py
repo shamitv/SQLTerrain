@@ -1,10 +1,59 @@
 """Inventory live analyst-facing database metadata and verify the catalog boundary."""
 
 from tools.warehouse_contract import _require
-from tools.warehouse_sql import physical_type, table_ddl
+from tools.warehouse_sql import index_ddl, index_definitions, physical_type, table_ddl
 
 
-def sqlite_metadata(connection, tables):
+def _sqlite_indexes(metadata, definitions):
+    # WITHOUT ROWID primary keys have no separate sqlite_schema entry.
+    # UNIQUE constraints have an entry with NULL SQL. Check both the SQL
+    # and the actual key columns for each explicit index.
+    expected = set()
+    pending = set(definitions)
+    for table, inventory in metadata["tables"].items():
+        for name, unique, origin, partial, fields in inventory["indexes"]:
+            if origin == "c":
+                columns = tuple(field[2] for field in fields if field[5])
+                _require(not unique and not partial and name in pending
+                         and definitions[name] == (table, columns)
+                         and all(not field[3] and field[4] == "BINARY" for field in fields if field[5]),
+                         f"{table}: unexpected index {name}")
+                pending.remove(name)
+                expected.add((name, table, index_ddl(name, table, columns, "sqlite")))
+            else:
+                _require(unique and not partial and origin in ("pk", "u"), f"{table}: unexpected index {name}")
+                if origin == "u":
+                    expected.add((name, table, None))
+    _require(not pending, f"SQLite missing indexes: {sorted(pending)}")
+    observed = [(name, table, ddl) for kind, name, table, ddl in metadata["objects"] if kind == "index"]
+    _require(len(observed) == len(expected) and set(observed) == expected,
+             "SQLite index definitions differ from the catalog")
+
+
+def validate_index_inventory(metadata, engine, catalog_version, schema="warehouse"):
+    """Check both live inventories and their JSON round trips against the versioned index list."""
+    definitions = index_definitions(catalog_version)
+    if engine == "sqlite":
+        _sqlite_indexes(metadata, definitions)
+        return
+
+    _require(engine == "postgresql", f"unexpected index inventory engine {engine!r}")
+    constraints = {row[14] for row in metadata["constraints"] if row[2] in ("p", "u")}
+    expected = {name: index_ddl(name, table, columns, engine, schema_sql=schema)
+                for name, (table, columns) in definitions.items()}
+    seen = set()
+    for name, kind, comment, ddl in metadata["objects"]:
+        if kind != "i":
+            continue
+        _require(name not in seen and comment is None and ddl
+                 and (name in constraints or ddl == expected.get(name)),
+                 f"PostgreSQL unexpected index {name}")
+        seen.add(name)
+    _require(constraints.isdisjoint(expected) and seen == constraints | expected.keys(),
+             "PostgreSQL index inventory differs from the catalog")
+
+
+def sqlite_metadata(connection, tables, catalog_version=None):
     objects = connection.execute("""
         SELECT type, name, tbl_name, sql FROM sqlite_schema
         ORDER BY type, name COLLATE BINARY
@@ -13,7 +62,6 @@ def sqlite_metadata(connection, tables):
     expected = {name: table_ddl(table, "sqlite") for name, table in tables.items()}
     _require(definitions == expected, "SQLite live table definitions differ from the catalog")
     inventory = {}
-    expected_indexes = set()
     for name, table in sorted(tables.items()):
         columns = connection.execute("SELECT * FROM pragma_table_xinfo(?)", (name,)).fetchall()
         references = connection.execute("SELECT * FROM pragma_foreign_key_list(?)", (name,)).fetchall()
@@ -22,24 +70,24 @@ def sqlite_metadata(connection, tables):
             "SELECT * FROM pragma_index_list(?)", (name,)
         ).fetchall(), key=lambda value: value[1]):
             fields = connection.execute("SELECT * FROM pragma_index_xinfo(?)", (index,)).fetchall()
-            _require(unique and not partial and origin in ("pk", "u"), f"{name}: unexpected index {index}")
-            if origin == "u":
-                expected_indexes.add(index)
             indexes.append((index, unique, origin, partial, fields))
         inventory[name] = {"columns": columns, "foreign_keys": references, "indexes": indexes}
-    extras = [(kind, name) for kind, name, _, ddl in objects
-              if kind != "table" and (kind != "index" or name not in expected_indexes or ddl is not None)]
+    extras = [(kind, name) for kind, name, _, _ in objects if kind not in ("table", "index")]
     _require(not extras, f"SQLite has unexpected objects {extras!r}")
-    return {"objects": objects, "tables": inventory}
+    metadata = {"objects": objects, "tables": inventory}
+    validate_index_inventory(metadata, "sqlite", catalog_version)
+    return metadata
 
 
 def _pg_objects(connection, schema):
     return connection.execute("""
         SELECT relation.relname, relation.relkind, obj_description(relation.oid, 'pg_class'),
                CASE WHEN relation.relkind IN ('v', 'm') THEN pg_get_viewdef(relation.oid)
-                    WHEN relation.relkind = 'i' THEN pg_get_indexdef(relation.oid) END
+                    WHEN relation.relkind = 'i' AND idx.indisvalid AND idx.indisready AND idx.indislive
+                    THEN pg_get_indexdef(relation.oid) END
         FROM pg_class AS relation
         JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+        LEFT JOIN pg_index AS idx ON idx.indexrelid = relation.oid
         WHERE namespace.nspname = %s
         ORDER BY relation.relname COLLATE "C"
         """, (schema,)).fetchall()
@@ -88,7 +136,7 @@ def _pg_constraints(connection, schema):
         """, (schema,)).fetchall()
 
 
-def postgres_metadata(connection, tables, schema):
+def postgres_metadata(connection, tables, schema, catalog_version=None):
     objects = _pg_objects(connection, schema)
     columns = _pg_columns(connection, schema)
     constraints = _pg_constraints(connection, schema)
@@ -112,9 +160,7 @@ def postgres_metadata(connection, tables, schema):
     _require(all(row[7] and not row[8] and row[12] is None and
                  (row[2] != "f" or row[9:12] == ("s", "a", "a")) for row in constraints),
              "PostgreSQL has unexpected constraint options or comments")
-    indexes = {row[14] for row in constraints if row[2] in ("p", "u")}
-    _require({(name, kind) for name, kind, _, _ in objects} ==
-             ({(name, "r") for name in tables} | {(name, "i") for name in indexes})
+    _require({(name, kind) for name, kind, _, _ in objects if kind != "i"} == {(name, "r") for name in tables}
              and all(comment is None for _, _, comment, _ in objects),
              "PostgreSQL has unexpected objects or comments")
     extras = connection.execute("""
@@ -132,4 +178,7 @@ def postgres_metadata(connection, tables, schema):
         """, (schema,)).fetchone()
     _require(extras == (None, False, False, False, False, False),
              "PostgreSQL has unexpected schema comments, routines, types, triggers, policies, or rules")
-    return {"schema": schema, "objects": objects, "columns": columns, "constraints": constraints}
+    metadata = {"schema": schema, "objects": objects, "columns": columns, "constraints": constraints}
+    quoted_schema = connection.execute("SELECT quote_ident(%s)", (schema,)).fetchone()[0]
+    validate_index_inventory(metadata, "postgresql", catalog_version, quoted_schema)
+    return metadata

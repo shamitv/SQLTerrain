@@ -8,3 +8,5 @@
 - [x] **04.6** Verify historical evidence and the three wave reconciliations on both pairs. Deliver the [accepted `1.2.0` bundles and maintainer evidence](../../../../contract/v1.2/maintainer/expansion-handoff.md) to Phase 05.
 
 See the [phase plan](./plan.md) for counting rules and the [status record](./status.md) for the next action.
+
+**2026-12-20 · 04.1–04.6** The 1.2 inventory remains a historical release check. The separate simulation uses dated operational producers and the shared regional migration. The 2.0 previews populated 208 business tables plus source systems. Both variants retained overlapping regional records. Continue the new work in [Phase 11](../11-demand-and-supply/status.md).

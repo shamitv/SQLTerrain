@@ -15,6 +15,22 @@ Start with Phase 01. Each phase uses the previous phase’s verified outputs. Th
 | [05 · Database loading](05-database-loading/plan.md) | Both engines preserve the records needed for discovery. Within each engine, both datasets expose identical schema and ordinary metadata. |
 | [06 · Verification and release](06-verification-and-release/plan.md) | Checks on the loaded databases establish the competing readings and their consequences. An analyst-facing package can be distributed independently of the tutorials and maintainer evidence. |
 
+## Simulation roadmap
+
+Phases 07–15 implement the [Alder House simulation](../../../contract/v2/maintainer/README.md) under an explicit 2.0.0 catalog. The 1.2.0 handoffs above remain the release baseline. Phases 08, 09 and 10 share the contract from Phase 07. Their outputs meet in Phase 11. Each later phase builds on the preceding checks.
+
+| Phase | Evidence needed to hand off |
+| --- | --- |
+| [07 · Versioned contract](07-versioned-contract/plan.md) | A replayable 1.2 baseline, the 2.0 catalog and hashed inputs. |
+| [08 · Working example](08-working-example/plan.md) | One online purchase followed through a later return and processor confirmation. |
+| [09 · Catalog and suppliers](09-catalog-and-suppliers/plan.md) | Reviewed creative inputs, dated variants, supplier terms, costs and substitutions. |
+| [10 · Locations and people](10-locations-and-people/plan.md) | Northeast store sites, synthetic households and point-in-time order destinations. |
+| [11 · Demand and supply](11-demand-and-supply/plan.md) | Seasonal visits, stock-aware orders and forecast-driven replenishment. |
+| [12 · Operations and finance](12-operations-and-finance/plan.md) | Units and money reconciled independently at each operational step. |
+| [13 · Historical evidence](13-historical-evidence/plan.md) | Original discovery cases and measurable source coverage throughout the simulation. |
+| [14 · Calibration and scale](14-calibration-and-scale/plan.md) | Loaded-record measures, independent seeds, tolerances and profile resource estimates. |
+| [15 · Simulation release](15-simulation-release/plan.md) | Repeat builds, [six verified secondary indexes](../../../contract/v2/database-types.md#secondary-indexes) on both engines, eight fresh restores and separate analyst and maintainer files. |
+
 ## What exploratory data analysis must resolve
 
 Both datasets should support the same question. **How many units has the supplier reported shipping so far on this open order line, and how can receiving history substantiate that figure?** In a maintainer example, the feed reports 2 and then 3. The destination has yet to receive that line, and the ordered quantity permits either reading.

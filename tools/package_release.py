@@ -15,17 +15,17 @@ DOCS = ("README.md", "database-types.md", "analyst/README.md", "analyst/catalog.
 PAYLOAD = {"sqlite": "warehouse.sqlite", "postgresql": "warehouse.sql"}
 
 
-def docs():
-    return {name: (CONTRACT / ("analyst-quick-start.md" if name == "README.md" else name)).read_bytes()
+def docs(contract=CONTRACT):
+    return {name: (contract / ("analyst-quick-start.md" if name == "README.md" else name)).read_bytes()
             for name in DOCS}
 
 
-def build(engine, source, archive):
+def build(engine, source, archive, *, contract=CONTRACT):
     if os.path.lexists(archive):
         raise FileExistsError(archive)
     with TemporaryDirectory(prefix=".analyst-", dir=archive.parent) as scratch:
         root = Path(scratch)
-        for name, value in docs().items():
+        for name, value in docs(contract).items():
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(value)
@@ -37,8 +37,8 @@ def build(engine, source, archive):
         os.link(pending, archive)
 
 
-def extract(engine, archive, destination):
-    ordinary = docs()
+def extract(engine, archive, destination, *, contract=CONTRACT):
+    ordinary = docs(contract)
     expected = (*DOCS, PAYLOAD[engine])
     destination.mkdir(parents=True, exist_ok=False)
     with tarfile.open(archive, mode="r:gz") as source:

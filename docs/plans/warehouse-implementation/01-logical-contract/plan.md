@@ -42,3 +42,5 @@ Check the pair’s proposed analyst catalog and ordinary docs for equality and i
 **2026-12-04 · 01.4.** The [population recipe](../../../../contract/v1/maintainer/profiles.json) and [generation notes](../../../../contract/v1/maintainer/generation.md) fix both profiles, stable seed and variant inputs, store cohorts, seasonal demand, web adoption, and minimum reserved examples.
 
 **2026-12-04 · 01.5.** The [handoff](../../../../contract/v1/maintainer/handoff.md) records the verification commands, exact fixture witnesses, analyst-package comparison, and paired shipment findings. Phase 02 can use the accepted v1 contract and recipe for its generator entry point.
+
+**2026-12-20 · 01.2–01.4** The separate 2.0 catalog and manifest extend the contract. The 1.x catalog files and old manifest fields stay intact. The catalog renderer passes its check and the compatibility suite accepts the original fixtures. Continue the new work in [Phase 07](../07-versioned-contract/status.md).

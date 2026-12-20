@@ -170,15 +170,17 @@ The running sum restarts for each lot and adds one signed movement at a time. Ad
 > I want to see how much a holiday spike can affect the sales figures we use for forecasting. For each month in 2025, can you put USD credits to merchandise sales alongside the rolling three-month total ending that month?
 
 ```sql
-WITH credits AS (
-    SELECT p.period_id, p.starts_on, COALESCE(SUM(l.credit_amount), 0) AS amount
+WITH sales AS (
+    SELECT e.period_id, SUM(l.credit_amount) AS amount
+    FROM ledger_entry AS e
+    JOIN ledger_line AS l ON l.entry_id = e.entry_id
+    WHERE e.currency = 'USD' AND l.account_code = 'merchandise_sales'
+    GROUP BY e.period_id
+), credits AS (
+    SELECT p.period_id, p.starts_on, COALESCE(s.amount, 0) AS amount
     FROM accounting_period AS p
-    LEFT JOIN ledger_entry AS e
-      ON e.period_id = p.period_id AND e.currency = 'USD'
-    LEFT JOIN ledger_line AS l
-      ON l.entry_id = e.entry_id AND l.account_code = 'merchandise_sales'
+    LEFT JOIN sales AS s ON s.period_id = p.period_id
     WHERE p.starts_on >= '2024-11-01' AND p.starts_on < '2026-01-01'
-    GROUP BY p.period_id, p.starts_on
 ), rolling AS (
     SELECT period_id, starts_on, amount,
            SUM(amount) OVER (
@@ -193,7 +195,7 @@ WHERE starts_on >= '2025-01-01'
 ORDER BY starts_on, period_id;
 ```
 
-Starting with the accounting calendar keeps months with zero recorded credits in the window. November and December 2024 give January a full three months. These are credits to the sales account before any offsetting debits.
+Sum USD sales credits once per period before joining to the accounting calendar. The left join keeps months with zero recorded credits in the window. November and December 2024 give January a full three months. The totals exclude offsetting debits.
 
 ## 8. Measure how much top accounts contribute
 

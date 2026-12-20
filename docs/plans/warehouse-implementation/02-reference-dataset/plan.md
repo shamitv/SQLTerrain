@@ -44,3 +44,5 @@ Repeat each small-profile realization from the same inputs. Compare the analyst 
 **2026-12-04 · 02.3 and 02.6.** The June 2, 2016 outage applies to the whole store 17 nightly feed. The generator suppresses the ordinary panel observations as well as the kettle close. The verifier reconciles the retained observations to signed stock movements and verifies monthly counts independently.
 
 **2026-12-04 · 02.2–02.6.** The [Phase 03 handoff](../../../../contract/v1/maintainer/reference-handoff.md) records the accepted small and full pairs under v1, all repeat checks, the stock-feed correction, and the observed reconciliation at business grain. Phase 03 can use the verified small pair to build its dated scenario register.
+
+**2026-12-20 · 02.1–02.4** Version routing reuses protected events and the disk spool. The old batch size and defaults remain in force. A fresh 1.2.0 small v01 build reproduced its manifest. The pilot repeated with seven-row batches after interruption. Continue the new work in [Phase 08](../08-working-example/status.md).

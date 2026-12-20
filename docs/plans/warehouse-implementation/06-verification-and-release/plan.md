@@ -58,3 +58,11 @@ Track [work items](./to-do.md) and [status](./status.md) using the [after-work u
 **2026-12-13 · 06.3–06.4.** Each [worked SQL level](../../../examples/difficulty_1.md) pairs five corporate requests with five from retail operations. Give each requester a job title, a decision and a first-person question. Check that the query covers the requested dates, quantities and population, that any limit serves the decision, and that the explanation distinguishes what the records establish from what needs follow-up. Keep the ten levels independent of the fixed tutorial and analyst archives.
 
 **2026-12-13 · 06.3–06.4.** The [README examples](../../../../README.md#why-ddl-alone-is-insufficient) use the full history of the 1.2.0 small profile. Check the dispatch comparison against the original order lines and the refund groups against the register in both datasets on both engines. Keep missing settlement evidence distinct from a failed payment.
+
+**2026-12-20 · 06.2–06.5** The original packaging defaults and published figures remain on 1.2.0. Version 2.0 supplies separate ordinary documents. Examples 5.7, 8.8 and 10.2 now aggregate before joining. All three matched their previous results on 1.2.0 small v01 and the 2.0 preview. The preview produced 400 matching cross-engine comparisons. Continue the new work in [Phase 15](../15-simulation-release/status.md).
+
+**2026-12-20 · 06.3–06.4.** Examples 5.9, 7.7 and 8.8 now look up distinct checkout order IDs, total sales credits by period and restrict the invoice comparison to four month-ends. Preserve ordered answers across both profiles and variants. The 1.2.0 release handoff is unchanged.
+
+**2026-12-20 · 06.3–06.4.** For [example 10.6](../../../examples/difficulty_10.md#6-check-that-restocked-returns-reach-inventory), look up each confirmed movement by ID and sum it once only when the return, line and location agree. Keep missing movements separate from confirmed quantities that sum to zero.
+
+**2026-12-20 · 06.4** Keep the original 1.2.0 dump inventory. The [shared check](../../../../tools/release_evidence.py#L48) requires approved standalone index headers and statements only when Phase 15 passes 2.0.0.

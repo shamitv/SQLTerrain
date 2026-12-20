@@ -17,7 +17,10 @@ from tools.warehouse_contract import (
     primary_key, render_row, validate_catalog,
 )
 from tools.warehouse_metadata import postgres_metadata, sqlite_metadata
-from tools.warehouse_sql import column_list, load_order, logical_value, qualified, quote, sqlite_value, table_ddl
+from tools.warehouse_sql import (
+    column_list, index_ddl, index_definitions, load_order, logical_value, qualified, quote,
+    sqlite_value, table_ddl,
+)
 
 BATCH_SIZE = 16_384
 
@@ -135,13 +138,14 @@ def readback(connection, bundle, schema=None):
 
 def inspect_database(connection, bundle, schema):
     """Measure canonical parity and collect metadata from the same snapshot."""
+    catalog_version = bundle.manifest["catalog_version"]
     if schema:
         version = connection.execute("SHOW server_version").fetchone()[0]
-        metadata = postgres_metadata(connection, bundle.tables, schema)
+        metadata = postgres_metadata(connection, bundle.tables, schema, catalog_version)
         engine = "postgresql"
     else:
         version = connection.execute("SELECT sqlite_version()").fetchone()[0]
-        metadata = sqlite_metadata(connection, bundle.tables)
+        metadata = sqlite_metadata(connection, bundle.tables, catalog_version)
         engine = "sqlite"
     with bundle.manifest_path.open("rb") as stream:
         manifest_digest = file_digest(stream, "sha256").hexdigest()
@@ -150,13 +154,18 @@ def inspect_database(connection, bundle, schema):
 
 
 def _load(connection, bundle, schema, progress):
+    engine = "postgresql" if schema else "sqlite"
     if schema:
         connection.execute(f"CREATE SCHEMA {quote(schema)}")
     for name in bundle.order:
         table = bundle.tables[name]
         progress(f"Loading {name}")
-        connection.execute(table_ddl(table, "postgresql" if schema else "sqlite", schema))
+        connection.execute(table_ddl(table, engine, schema))
         _insert(connection, bundle, table, schema)
+    # Build secondary indexes once after the bulk inserts, inside the load transaction.
+    for name, (table, columns) in index_definitions(bundle.manifest["catalog_version"]).items():
+        progress(f"Building {name}")
+        connection.execute(index_ddl(name, table, columns, engine, schema_sql=quote(schema) if schema else None))
     progress("Verifying canonical readback")
 
 
